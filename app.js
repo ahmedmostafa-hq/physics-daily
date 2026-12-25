@@ -130,6 +130,8 @@ function render(keepScroll) {
   else v.innerHTML = tabs + homeHTML();
   if (STATE.themeOpen) v.innerHTML += sheetHTML();
   if (!keepScroll) window.scrollTo(0, 0);
+  var simNodes = v.querySelectorAll(".sim");
+  for (var si3 = 0; si3 < simNodes.length; si3++) simRecalc(simNodes[si3]);
   renderChrome();
 }
 
@@ -226,99 +228,286 @@ function wordsHTML(words) {
   return h + '</div>';
 }
 
+function questionsHTML(L, qs, ans) {
+  if (!qs || !qs.length) return "";
+  var h = '<h3 class="sec">' + (L.words ? "اختبر نفسك" : "أسئلة على الدرس") + ' (' + ar(qs.length) + ')</h3>';
+  for (var qi = 0; qi < qs.length; qi++) {
+    var q = qs[qi];
+    var chosen = (ans[qi] !== undefined) ? ans[qi] : null;
+    var answered = chosen !== null;
+    h += '<div class="q"><div class="qh"><div class="qn">' + ar(qi + 1) + '</div><div class="qt">' + esc(q.q) + '</div></div>';
+    for (var c = 0; c < (q.choices || []).length; c++) {
+      var cls = "opt";
+      if (answered) { if (c === q.answer) cls += " right"; else if (c === chosen) cls += " wrong"; }
+      h += '<button class="' + cls + '" data-act="ans" data-id="' + esc(L.id) + '" data-q="' + qi + '" data-c="' + c + '"' +
+           (answered ? " disabled" : "") + '>' +
+           '<span class="k">' + ["أ","ب","ج","د","هـ"][c] + '</span><span>' + esc(q.choices[c]) + '</span></button>';
+    }
+    if (answered) {
+      var ok = chosen === q.answer;
+      h += '<div class="exp">' + (ok ? '<span class="tag-ok">إجابة صح ✓</span>' : '<span class="tag-no">إجابة غلط ✗</span>') +
+           '<div style="margin-top:6px"><b>الإجابة الصح:</b> ' + esc(["أ","ب","ج","د","هـ"][q.answer]) + ' — ' + esc(q.choices[q.answer]) + '</div>' +
+           '<div style="margin-top:8px">' + esc(q.explain || "") + '</div></div>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
+
+/* ---------- محرّكات تفاعلية ---------- */
+var SIMS = {
+  ohm_I: {
+    formula: "I = V ÷ R", outLabel: "شدة التيار", outUnit: "أمبير",
+    inputs: [
+      { key: "V", label: "فرق الجهد V", unit: "فولت", min: 0, max: 24, step: 0.5, def: 12 },
+      { key: "R", label: "المقاومة R", unit: "أوم", min: 1, max: 100, step: 1, def: 20 }
+    ],
+    calc: function (v) { return v.V / v.R; }
+  },
+  ohm_V: {
+    formula: "V = I × R", outLabel: "فرق الجهد", outUnit: "فولت",
+    inputs: [
+      { key: "I", label: "شدة التيار I", unit: "أمبير", min: 0, max: 5, step: 0.1, def: 0.5 },
+      { key: "R", label: "المقاومة R", unit: "أوم", min: 1, max: 100, step: 1, def: 20 }
+    ],
+    calc: function (v) { return v.I * v.R; }
+  },
+  ohm_R: {
+    formula: "R = V ÷ I", outLabel: "المقاومة", outUnit: "أوم",
+    inputs: [
+      { key: "V", label: "فرق الجهد V", unit: "فولت", min: 0, max: 24, step: 0.5, def: 12 },
+      { key: "I", label: "شدة التيار I", unit: "أمبير", min: 0.1, max: 5, step: 0.1, def: 0.5 }
+    ],
+    calc: function (v) { return v.V / v.I; }
+  },
+  p_vi: {
+    formula: "P = V × I", outLabel: "القدرة", outUnit: "وات",
+    inputs: [
+      { key: "V", label: "فرق الجهد V", unit: "فولت", min: 0, max: 24, step: 0.5, def: 12 },
+      { key: "I", label: "شدة التيار I", unit: "أمبير", min: 0, max: 5, step: 0.1, def: 2 }
+    ],
+    calc: function (v) { return v.V * v.I; }
+  },
+  p_i2r: {
+    formula: "P = I² × R", outLabel: "القدرة", outUnit: "وات",
+    inputs: [
+      { key: "I", label: "شدة التيار I", unit: "أمبير", min: 0, max: 5, step: 0.1, def: 2 },
+      { key: "R", label: "المقاومة R", unit: "أوم", min: 1, max: 100, step: 1, def: 10 }
+    ],
+    calc: function (v) { return v.I * v.I * v.R; }
+  },
+  series_r: {
+    formula: "R_eq = R₁ + R₂", outLabel: "المقاومة المكافئة", outUnit: "أوم",
+    inputs: [
+      { key: "R1", label: "المقاومة الأولى R₁", unit: "أوم", min: 1, max: 100, step: 1, def: 10 },
+      { key: "R2", label: "المقاومة التانية R₂", unit: "أوم", min: 1, max: 100, step: 1, def: 20 }
+    ],
+    calc: function (v) { return v.R1 + v.R2; }
+  },
+  parallel_r: {
+    formula: "R_eq = (R₁ × R₂) ÷ (R₁ + R₂)", outLabel: "المقاومة المكافئة", outUnit: "أوم",
+    inputs: [
+      { key: "R1", label: "المقاومة الأولى R₁", unit: "أوم", min: 1, max: 100, step: 1, def: 10 },
+      { key: "R2", label: "المقاومة التانية R₂", unit: "أوم", min: 1, max: 100, step: 1, def: 20 }
+    ],
+    calc: function (v) { return (v.R1 * v.R2) / (v.R1 + v.R2); }
+  },
+  resistivity: {
+    formula: "R = ρ × L ÷ A", outLabel: "المقاومة", outUnit: "أوم",
+    inputs: [
+      { key: "rho", label: "المقاومة النوعية ρ (×١٠⁻⁸ أوم·متر)", unit: "", min: 1, max: 110, step: 0.1, def: 1.7 },
+      { key: "L", label: "الطول L", unit: "متر", min: 0.5, max: 50, step: 0.5, def: 2 },
+      { key: "A", label: "مساحة المقطع A", unit: "مم²", min: 0.1, max: 10, step: 0.1, def: 1 }
+    ],
+    calc: function (v) { return (v.rho * 1e-8 * v.L) / (v.A * 1e-6); }
+  }
+};
+
+function fmtNum(n) {
+  if (!isFinite(n)) return "—";
+  var a = Math.abs(n);
+  var d = (a >= 100) ? 1 : (a >= 1 ? 2 : 4);
+  return String(parseFloat(n.toFixed(d)));
+}
+
+function simHTML(b) {
+  var key = b.formula || "";
+  if (!SIMS[key]) {
+    var known = [];
+    for (var kk in SIMS) if (SIMS.hasOwnProperty(kk)) known.push(kk);
+    return '<div class="card sim-unknown">' +
+      (b.title ? '<h3 class="h3card">' + esc(b.title) + '</h3>' : '') +
+      '<p class="unk">محاكي غير معروف: <code>' + esc(key || "(فاضي)") + '</code></p>' +
+      '<p class="note">المحاكيات المتاحة: <code>' + esc(known.join(" · ")) + '</code></p></div>';
+  }
+  var S = SIMS[key];
+  var h = '<div class="card sim" data-formula="' + key + '">' +
+    '<h3 class="h3card">' + esc(b.title || "جرّب بنفسك") + '</h3>' +
+    '<div class="sim-formula">' + esc(S.formula) + '</div>';
+  for (var i = 0; i < S.inputs.length; i++) {
+    var inp = S.inputs[i];
+    var d = (b["def_" + inp.key] !== undefined) ? b["def_" + inp.key] : inp.def;
+    h += '<div class="sim-row">' +
+      '<div class="sim-lab"><span>' + esc(inp.label) + '</span><b class="sim-val" data-k="' + inp.key + '">' + esc(String(d)) + ' ' + esc(inp.unit) + '</b></div>' +
+      '<input type="range" class="sim-range" data-k="' + inp.key + '" min="' + inp.min + '" max="' + inp.max + '" step="' + inp.step + '" value="' + d + '">' +
+      '</div>';
+  }
+  h += '<div class="sim-out"><span>النتيجة</span><strong class="sim-res">—</strong><span class="sim-unit">' + esc(S.outUnit) + '</span></div>' +
+    (b.caption ? '<p class="note">' + esc(b.caption) + '</p>' : '') +
+    '</div>';
+  return h;
+}
+
+function simRecalc(root) {
+  if (!root) return;
+  var key = root.getAttribute("data-formula");
+  var S = SIMS[key];
+  if (!S) return;
+  var vals = {};
+  var ranges = root.querySelectorAll(".sim-range");
+  for (var i = 0; i < ranges.length; i++) {
+    var k = ranges[i].getAttribute("data-k");
+    vals[k] = parseFloat(ranges[i].value);
+    var lab = root.querySelector('.sim-val[data-k="' + k + '"]');
+    if (lab) {
+      for (var j = 0; j < S.inputs.length; j++) if (S.inputs[j].key === k) lab.textContent = ranges[i].value + " " + S.inputs[j].unit;
+    }
+  }
+  var out = root.querySelector(".sim-res");
+  if (out) out.textContent = fmtNum(S.calc(vals));
+}
+
+function stepsHTML(b, bi) {
+  var steps = b.steps || b.items || [];
+  if (typeof steps === "string") steps = [steps];
+  if (!steps.length) return "";
+  var problem = b.q || b.problem || "";
+  var answer = b.answer || "";
+  var h = '<div class="card steps-card" data-block="' + bi + '">' +
+    '<h3 class="h3card">' + esc(b.title || "خطوة بخطوة") + '</h3>' +
+    (problem ? '<div class="qtext">' + esc(problem) + '</div>' : '') +
+    '<div class="step-list">';
+  for (var i = 0; i < steps.length; i++) {
+    h += '<div class="step' + (i === 0 ? " on" : "") + '" data-step="' + i + '">' +
+         '<span class="step-n">' + ar(i + 1) + '</span><span class="step-t">' + esc(steps[i]) + '</span></div>';
+  }
+  h += '</div>' +
+       (answer ? '<div class="step-ans" style="display:none"><b>الإجابة:</b> ' + esc(answer) + '</div>' : '') +
+       '<div class="step-ctl">' +
+       '<button class="btn btn-main btn-sm" data-act="step-next" data-block="' + bi + '">التالي ←</button>' +
+       '<span class="step-count"><b class="step-cur">١</b> من ' + ar(steps.length) + '</span>' +
+       '</div></div>';
+  return h;
+}
+
+function diagramHTML(b) {
+  var inner = "";
+  if (b.svg) inner = b.svg;
+  else if (b.src) inner = '<img src="' + esc(b.src) + '" alt="' + esc(b.caption || "") + '" style="max-width:100%;height:auto;border-radius:12px">';
+  if (!inner) return "";
+  return '<div class="card diagram">' +
+    (b.title ? '<h3 class="h3card">' + esc(b.title) + '</h3>' : '') +
+    '<div class="diagram-inner">' + inner + '</div>' +
+    (b.caption ? '<p class="note">' + esc(b.caption) + '</p>' : '') +
+    '</div>';
+}
+
+function blockHTML(b, bi) {
+  if (!b || !b.type) return "";
+  var t = b.type;
+  if (t === "text") {
+    var bodySrc = (b.body !== undefined && b.body !== null) ? b.body : (b.items || []);
+    var paras = (typeof bodySrc === "string") ? [bodySrc] : (bodySrc || []);
+    var h = '<div class="card">' + (b.title ? '<h3 class="h3card">' + esc(b.title) + '</h3>' : '');
+    for (var i = 0; i < paras.length; i++) h += '<p class="para">' + esc(paras[i]) + '</p>';
+    return h + '</div>';
+  }
+  if (t === "diagram") return diagramHTML(b);
+  if (t === "steps") return stepsHTML(b, bi);
+  if (t === "sim") return simHTML(b);
+  if (t === "summary") {
+    var items = b.items || [];
+    var hs = '<div class="card">' + (b.title ? '<h3 class="h3card">' + esc(b.title) + '</h3>' : '<h3 class="h3card">الملخص</h3>') + '<ul class="sum">';
+    for (var si = 0; si < items.length; si++) hs += '<li>' + esc(items[si]) + '</li>';
+    return hs + '</ul></div>';
+  }
+  if (t === "formulas") {
+    var fs = b.items || [];
+    var hf = '<div class="card">' + (b.title ? '<h3 class="h3card">' + esc(b.title) + '</h3>' : '<h3 class="h3card">القوانين</h3>') + '<div class="formulas">';
+    for (var fi = 0; fi < fs.length; fi++) hf += '<span class="fm">' + esc(fs[fi]) + '</span>';
+    return hf + '</div></div>';
+  }
+  if (t === "patterns") {
+    var ps = b.items || [];
+    var hp = '<div class="card">' + (b.title ? '<h3 class="h3card">' + esc(b.title) + '</h3>' : '<h3 class="h3card">أفكار الحل</h3>');
+    for (var pi2 = 0; pi2 < ps.length; pi2++) {
+      hp += '<div class="pat"><b>' + esc(ps[pi2].title || "") + '</b>';
+      if (ps[pi2].steps && ps[pi2].steps.length) {
+        hp += '<ol class="steps">';
+        for (var pj = 0; pj < ps[pi2].steps.length; pj++) hp += '<li>' + esc(ps[pi2].steps[pj]) + '</li>';
+        hp += '</ol>';
+      }
+      hp += '</div>';
+    }
+    return hp + '</div>';
+  }
+  if (t === "solved") {
+    var svs = b.items || [];
+    var hv = '<h3 class="sec">مسائل محلولة (' + ar(svs.length) + ')</h3>';
+    for (var vi = 0; vi < svs.length; vi++) {
+      hv += '<div class="card"><div class="qtext">' + esc(svs[vi].q || "") + '</div>';
+      if (svs[vi].steps && svs[vi].steps.length) {
+        hv += '<ol class="steps">';
+        for (var vj = 0; vj < svs[vi].steps.length; vj++) hv += '<li>' + esc(svs[vi].steps[vj]) + '</li>';
+        hv += '</ol>';
+      }
+      if (svs[vi].answer) hv += '<div class="exp" style="margin-top:12px;padding-top:12px">' + esc(svs[vi].answer) + '</div>';
+      hv += '</div>';
+    }
+    return hv;
+  }
+  return "";
+}
+
 function lessonHTML(L) {
   if (!L) return '<div class="empty">الدرس مش موجود.</div>';
   var p = prog(), ans = p.ans[L.id] || {};
   var h = '<button class="back" data-act="home">→ رجوع للرئيسية</button>';
-
   h += '<div class="card">' +
         '<h2 style="margin:0 0 6px;font-size:20px">' + esc(L.title) + '</h2>' +
-        '<p class="chapter" style="margin:0;color:#93A6BF;font-size:13px">' + esc(L.chapter || "") + '</p>' +
+        '<p class="chapter" style="margin:0;color:var(--ink2);font-size:13px">' + esc(L.chapter || "") + '</p>' +
         (L.video ? '<div class="btn-row"><a class="btn btn-main" href="' + esc(L.video) + '">▶ اتفرج على الشرح</a></div>' +
           '<p class="note">' + esc(L.video_title || "") + (L.duration ? " · " + esc(L.duration) : "") + '</p>' : '') +
        '</div>';
 
   if (L.words && L.words.length) h += wordsHTML(L.words);
 
-  if (L.explain) {
-    var paras = (typeof L.explain === "string") ? [L.explain] : L.explain;
-    h += '<div class="card"><h3 class="h3card">الشرح</h3>';
-    for (var pi = 0; pi < paras.length; pi++) h += '<p class="para">' + esc(paras[pi]) + '</p>';
-    h += '</div>';
-  }
-
-  if (L.patterns && L.patterns.length) {
-    h += '<div class="card"><h3 class="h3card">أفكار الحل</h3>';
-    for (var ti = 0; ti < L.patterns.length; ti++) {
-      var pat = L.patterns[ti];
-      h += '<div class="pat"><b>' + esc(pat.title || "") + '</b>';
-      if (pat.steps && pat.steps.length) {
-        h += '<ol class="steps">';
-        for (var si = 0; si < pat.steps.length; si++) h += '<li>' + esc(pat.steps[si]) + '</li>';
-        h += '</ol>';
-      }
+  if (L.blocks && L.blocks.length) {
+    var hasQ = false;
+    for (var bi = 0; bi < L.blocks.length; bi++) {
+      var b = L.blocks[bi];
+      if (b && b.type === "questions") { hasQ = true; h += questionsHTML(L, b.items || L.questions || [], ans); }
+      else h += blockHTML(b, bi);
+    }
+    if (!hasQ && L.questions && L.questions.length) h += questionsHTML(L, L.questions, ans);
+  } else {
+    if (L.explain) {
+      var paras = (typeof L.explain === "string") ? [L.explain] : L.explain;
+      h += '<div class="card"><h3 class="h3card">الشرح</h3>';
+      for (var pi3 = 0; pi3 < paras.length; pi3++) h += '<p class="para">' + esc(paras[pi3]) + '</p>';
       h += '</div>';
     }
-    h += '</div>';
-  }
-
-  if (L.solved && L.solved.length) {
-    h += '<h3 class="sec">مسائل محلولة (' + ar(L.solved.length) + ')</h3>';
-    for (var wi = 0; wi < L.solved.length; wi++) {
-      var sv = L.solved[wi];
-      h += '<div class="card"><div class="qtext">' + esc(sv.q || "") + '</div>';
-      if (sv.steps && sv.steps.length) {
-        h += '<ol class="steps">';
-        for (var sj = 0; sj < sv.steps.length; sj++) h += '<li>' + esc(sv.steps[sj]) + '</li>';
-        h += '</ol>';
-      }
-      if (sv.answer) h += '<div class="exp" style="margin-top:12px;padding-top:12px">' + esc(sv.answer) + '</div>';
+    if (L.patterns && L.patterns.length) h += blockHTML({ type: "patterns", items: L.patterns }, 0);
+    if (L.solved && L.solved.length) h += blockHTML({ type: "solved", items: L.solved }, 0);
+    if (L.links && L.links.length) {
+      h += '<div class="card"><h3 class="h3card">فيديوهات تانية للدرس</h3>';
+      for (var li = 0; li < L.links.length; li++)
+        h += '<a class="btn btn-ghost btn-sm" style="margin-bottom:8px" href="' + esc(L.links[li].url) + '">▶ ' + esc(L.links[li].label) + '</a>';
       h += '</div>';
     }
-  }
-
-  if (L.links && L.links.length) {
-    h += '<div class="card"><h3 style="margin:0 0 10px;font-size:15px;color:#40E0D0">فيديوهات تانية للدرس</h3>';
-    for (var li = 0; li < L.links.length; li++)
-      h += '<a class="btn btn-ghost btn-sm" style="margin-bottom:8px" href="' + esc(L.links[li].url) + '">▶ ' + esc(L.links[li].label) + '</a>';
-    h += '</div>';
-  }
-
-  if (L.summary && L.summary.length) {
-    h += '<div class="card"><h3 style="margin:0 0 10px;font-size:15px;color:#40E0D0">الملخص</h3><ul class="sum">';
-    for (var i = 0; i < L.summary.length; i++) h += '<li>' + esc(L.summary[i]) + '</li>';
-    h += '</ul></div>';
-  }
-
-  if (L.formulas && L.formulas.length) {
-    h += '<div class="card"><h3 style="margin:0 0 10px;font-size:15px;color:#40E0D0">القوانين</h3><div class="formulas">';
-    for (var f = 0; f < L.formulas.length; f++) h += '<span class="fm">' + esc(L.formulas[f]) + '</span>';
-    h += '</div></div>';
-  }
-
-  var qs = L.questions || [];
-  if (qs.length) {
-    h += '<h3 class="sec">' + (L.words ? "اختبر نفسك" : "أسئلة على الدرس") + ' (' + ar(qs.length) + ')</h3>';
-    for (var qi = 0; qi < qs.length; qi++) {
-      var q = qs[qi];
-      var chosen = (ans[qi] !== undefined) ? ans[qi] : null;
-      var answered = chosen !== null;
-      h += '<div class="q"><div class="qh"><div class="qn">' + ar(qi + 1) + '</div><div class="qt">' + esc(q.q) + '</div></div>';
-      for (var c = 0; c < (q.choices || []).length; c++) {
-        var cls = "opt";
-        if (answered) { if (c === q.answer) cls += " right"; else if (c === chosen) cls += " wrong"; }
-        h += '<button class="' + cls + '" data-act="ans" data-id="' + esc(L.id) + '" data-q="' + qi + '" data-c="' + c + '"' +
-             (answered ? " disabled" : "") + '>' +
-             '<span class="k">' + ["أ","ب","ج","د","هـ"][c] + '</span><span>' + esc(q.choices[c]) + '</span></button>';
-      }
-      if (answered) {
-        var ok = chosen === q.answer;
-        h += '<div class="exp">' + (ok ? '<span class="tag-ok">إجابة صح ✓</span>' : '<span class="tag-no">إجابة غلط ✗</span>') +
-             '<div style="margin-top:6px"><b>الإجابة الصح:</b> ' + esc(["أ","ب","ج","د","هـ"][q.answer]) + ' — ' + esc(q.choices[q.answer]) + '</div>' +
-             '<div style="margin-top:8px">' + esc(q.explain || "") + '</div></div>';
-      }
-      h += '</div>';
-    }
+    if (L.summary && L.summary.length) h += blockHTML({ type: "summary", items: L.summary }, 0);
+    if (L.formulas && L.formulas.length) h += blockHTML({ type: "formulas", items: L.formulas }, 0);
+    h += questionsHTML(L, L.questions || [], ans);
   }
 
   h += '<div class="actionbar">' + (p.done[L.id]
@@ -335,6 +524,26 @@ document.addEventListener("click", function (ev) {
   var act = el.getAttribute("data-act");
   var id = el.getAttribute("data-id");
 
+  if (act === "step-next") {
+    var card = el.parentNode ? el.closest(".steps-card") : null;
+    if (card) {
+      var steps = card.querySelectorAll(".step");
+      var cur = -1;
+      for (var si2 = 0; si2 < steps.length; si2++) if (steps[si2].className.indexOf("on") >= 0) cur = si2;
+      if (cur >= 0 && cur < steps.length - 1) {
+        steps[cur].className = "step done";
+        steps[cur + 1].className = "step on";
+        var cc = card.querySelector(".step-cur");
+        if (cc) cc.textContent = ar(cur + 2);
+        if (cur + 2 === steps.length) {
+          el.textContent = "خلصت الخطوات ✓";
+          var ansel = card.querySelector(".step-ans");
+          if (ansel) ansel.style.display = "block";
+        }
+      }
+    }
+    return;
+  }
   if (act === "theme") { STATE.themeOpen = true; render(true); }
   else if (act === "theme-close") {
     if (ev.target === el) { STATE.themeOpen = false; render(true); }
@@ -368,3 +577,12 @@ document.addEventListener("click", function (ev) {
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
 else boot();
+
+/* المحاكي: أي حركة في المؤشر بتحسب النتيجة فورًا */
+document.addEventListener("input", function (ev) {
+  var el = ev.target;
+  if (!el || el.tagName !== "INPUT" || el.type !== "range") return;
+  var box = el.parentNode;
+  while (box && box !== document.body && !(box.getAttribute && box.getAttribute("data-formula"))) box = box.parentNode;
+  if (box && box.getAttribute && box.getAttribute("data-formula")) simRecalc(box);
+}, false);
