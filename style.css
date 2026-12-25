@@ -193,3 +193,14 @@ h3.sec{font-size:13px;margin:24px 2px 8px;color:var(--ink3);font-weight:700}
 .thm.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
 .thm .dots{display:flex;gap:5px;margin-inline-start:auto}
 .thm .dots i{width:14px;height:14px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.12)}
+
+/* ---------- أقسام المحتوى العميق (اختيارية في الـfeed) ---------- */
+.h3card{font-size:13px;color:var(--ink3);margin:0 0 10px;font-weight:700}
+.para{font-size:16.5px;line-height:2.05;color:var(--body);margin:0 0 12px}
+.para:last-child{margin-bottom:0}
+.pat{margin-bottom:16px}
+.pat:last-child{margin-bottom:0}
+.pat b{font-size:16px;color:var(--ink);font-weight:700;line-height:1.8}
+.steps{margin:8px 0 0;padding-inline-start:22px}
+.steps li{font-size:15.5px;line-height:1.95;color:var(--body);margin-bottom:6px}
+.qtext{font-size:16.5px;font-weight:600;line-height:1.9;margin-bottom:8px;color:var(--ink)}
