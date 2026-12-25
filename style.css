@@ -238,3 +238,30 @@ h3.sec{font-size:13px;margin:24px 2px 8px;color:var(--ink3);font-weight:700}
 .sim-unknown code{font-family:ui-monospace,Menlo,monospace;direction:ltr;display:inline-block;font-size:12.5px}
 .step-ans{margin:4px 0 14px;padding:12px 14px;background:var(--acc-soft);border-radius:12px;font-size:15.5px;line-height:1.9;color:var(--body)}
 .step-ans b{color:var(--acc)}
+
+/* ---------- السلسلة + مجموعات الأسئلة ---------- */
+.streak{margin:0 0 14px}
+.streak-t{font-size:13.5px;font-weight:700;color:var(--ink)}
+.week{display:flex;gap:6px;margin-top:9px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.wd i{width:100%;height:8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+.wd span{font-size:10.5px;color:var(--ink3)}
+.wd.on i{background:var(--acc);border-color:var(--acc)}
+.wd.today i{border-color:var(--acc)}
+.wd.today span{color:var(--acc);font-weight:700}
+.qmeta{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 12px;padding-right:38px}
+.lv{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);background:var(--soft)}
+.lv.easy{color:var(--ok);border-color:var(--ok-line);background:var(--ok-soft)}
+.lv.mid{color:var(--acc);border-color:var(--acc);background:var(--acc-soft)}
+.lv.hard{color:var(--no);border-color:var(--no-line);background:var(--no-soft)}
+.src{font-size:11.5px;padding:2px 9px;border-radius:999px;border:1px dashed var(--line2);color:var(--ink3)}
+.qfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}
+.qprog{font-size:12.5px;color:var(--ink3)}
+.reset{background:none;border:1px solid var(--line2);color:var(--ink2);font-family:inherit;font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer}
+.setprog{font-size:12.5px;color:var(--ink2);white-space:nowrap;padding-right:6px}
+.bar.mini{height:4px;margin:7px 0 0}
+.patq{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+.patq-l{display:block;font-size:12px;color:var(--acc);font-weight:700;margin-bottom:8px}
+.patq .q{border:0;padding:0;margin:0;background:none}
+.patq .q .qmeta{padding-right:38px}
+.spark{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-inline-end:8px;vertical-align:middle;box-shadow:0 0 0 3px var(--acc-soft)}
