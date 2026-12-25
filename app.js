@@ -240,6 +240,43 @@ function lessonHTML(L) {
 
   if (L.words && L.words.length) h += wordsHTML(L.words);
 
+  if (L.explain) {
+    var paras = (typeof L.explain === "string") ? [L.explain] : L.explain;
+    h += '<div class="card"><h3 class="h3card">الشرح</h3>';
+    for (var pi = 0; pi < paras.length; pi++) h += '<p class="para">' + esc(paras[pi]) + '</p>';
+    h += '</div>';
+  }
+
+  if (L.patterns && L.patterns.length) {
+    h += '<div class="card"><h3 class="h3card">أفكار الحل</h3>';
+    for (var ti = 0; ti < L.patterns.length; ti++) {
+      var pat = L.patterns[ti];
+      h += '<div class="pat"><b>' + esc(pat.title || "") + '</b>';
+      if (pat.steps && pat.steps.length) {
+        h += '<ol class="steps">';
+        for (var si = 0; si < pat.steps.length; si++) h += '<li>' + esc(pat.steps[si]) + '</li>';
+        h += '</ol>';
+      }
+      h += '</div>';
+    }
+    h += '</div>';
+  }
+
+  if (L.solved && L.solved.length) {
+    h += '<h3 class="sec">مسائل محلولة (' + ar(L.solved.length) + ')</h3>';
+    for (var wi = 0; wi < L.solved.length; wi++) {
+      var sv = L.solved[wi];
+      h += '<div class="card"><div class="qtext">' + esc(sv.q || "") + '</div>';
+      if (sv.steps && sv.steps.length) {
+        h += '<ol class="steps">';
+        for (var sj = 0; sj < sv.steps.length; sj++) h += '<li>' + esc(sv.steps[sj]) + '</li>';
+        h += '</ol>';
+      }
+      if (sv.answer) h += '<div class="exp" style="margin-top:12px;padding-top:12px">' + esc(sv.answer) + '</div>';
+      h += '</div>';
+    }
+  }
+
   if (L.links && L.links.length) {
     h += '<div class="card"><h3 style="margin:0 0 10px;font-size:15px;color:#40E0D0">فيديوهات تانية للدرس</h3>';
     for (var li = 0; li < L.links.length; li++)
