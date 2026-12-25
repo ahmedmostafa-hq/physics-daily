@@ -200,6 +200,12 @@
      "def_R": 20
     },
     {
+     "type": "sim",
+     "formula": "resistivity",
+     "def_L": 2,
+     "def_A": 1
+    },
+    {
      "type": "solved",
      "items": [
       {
@@ -817,6 +823,12 @@
      "type": "sim",
      "formula": "ohm_R",
      "def_V": 12,
+     "def_I": 0.5
+    },
+    {
+     "type": "sim",
+     "formula": "p_vi",
+     "def_V": 220,
      "def_I": 0.5
     },
     {
