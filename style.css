@@ -122,3 +122,12 @@ h3.sec{font-size:15px;margin:20px 4px 10px;color:var(--muted);font-weight:700}
 .pill.cache{color:var(--gold);border-color:#3a3520;background:#241f10}
 .center{text-align:center}
 .empty{text-align:center;padding:26px 10px;color:var(--muted)}
+
+.tabs{display:flex;gap:8px;background:#101d2e;border:1px solid var(--line);border-radius:15px;padding:5px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:none;color:var(--muted);font-family:inherit;font-size:14px;font-weight:700;padding:11px 8px;border-radius:11px;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#06231f}
+.word{display:flex;flex-direction:column;gap:2px;padding:11px 4px;border-bottom:1px solid var(--line)}
+.word:last-child{border-bottom:0}
+.word .en{font-size:16px;font-weight:700;color:#B9F1EA;direction:ltr;text-align:right}
+.word .ar{font-size:14.5px;color:var(--txt)}
+.word .ex{font-size:12.5px;color:var(--muted);direction:ltr;text-align:right;font-style:italic}
