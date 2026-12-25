@@ -1,0 +1,130 @@
+{
+ "id": "en-1",
+ "day": 1,
+ "chapter": "إنجليزي تمريض — الأساسيات",
+ "title": "مصطلحات المستشفى الأساسية",
+ "duration": "٥ دقايق",
+ "words": [
+  {
+   "en": "patient",
+   "ar": "مريض / مريضة",
+   "ex": "The patient is in room 12."
+  },
+  {
+   "en": "nurse",
+   "ar": "ممرض / ممرضة",
+   "ex": "The nurse checks the patient every hour."
+  },
+  {
+   "en": "doctor",
+   "ar": "دكتور / طبيب",
+   "ex": "The doctor will see you now."
+  },
+  {
+   "en": "blood pressure",
+   "ar": "ضغط الدم",
+   "ex": "Her blood pressure is 120 over 80."
+  },
+  {
+   "en": "temperature",
+   "ar": "درجة الحرارة",
+   "ex": "His temperature is 38 degrees."
+  },
+  {
+   "en": "medicine",
+   "ar": "دوا / دواء",
+   "ex": "Take this medicine after food."
+  },
+  {
+   "en": "injection",
+   "ar": "حقنة",
+   "ex": "The nurse gave him an injection."
+  },
+  {
+   "en": "wound",
+   "ar": "جرح",
+   "ex": "Clean the wound with water."
+  },
+  {
+   "en": "pain",
+   "ar": "ألم / وجع",
+   "ex": "Where is the pain?"
+  },
+  {
+   "en": "treatment",
+   "ar": "علاج",
+   "ex": "The treatment takes two weeks."
+  }
+ ],
+ "questions": [
+  {
+   "q": "معنى كلمة wound إيه؟",
+   "choices": [
+    "حقنة",
+    "جرح",
+    "علاج",
+    "ضغط الدم"
+   ],
+   "answer": 1,
+   "explain": "wound = جرح. وبتنطق «ووند». مثال: Clean the wound with water."
+  },
+  {
+   "q": "أكمل: The nurse measured his ______ .",
+   "choices": [
+    "medicine",
+    "patient",
+    "temperature",
+    "wound"
+   ],
+   "answer": 2,
+   "explain": "اللي بيتقاس هو درجة الحرارة: temperature. و«measured» معناها قاس."
+  },
+  {
+   "q": "معنى كلمة medicine إيه؟",
+   "choices": [
+    "مريض",
+    "ألم",
+    "جرح",
+    "دوا"
+   ],
+   "answer": 3,
+   "explain": "medicine = دوا. متتلخبطش بينها وبين «medication» و«medical» (طبي)."
+  },
+  {
+   "q": "اختار الجملة الصح:",
+   "choices": [
+    "The nurse check the patient.",
+    "The nurse checking the patient.",
+    "The nurse to check the patient.",
+    "The nurse checks the patient."
+   ],
+   "answer": 3,
+   "explain": "الفاعل «The nurse» مفرد غائب، فالفعل بياخد s: checks. ده أهم قاعدة في الإنجليزي الأكاديمي وهتستخدمها كتير في التقارير."
+  },
+  {
+   "q": "جملة «Where is the pain?» معناها إيه؟",
+   "choices": [
+    "الألم فين؟",
+    "الدوا فين؟",
+    "الحقنة فين؟",
+    "المريض فين؟"
+   ],
+   "answer": 0,
+   "explain": "Where = فين، pain = ألم. دي من أشهر جمل التاريخ المرضي اللي بتتسأل للمريض."
+  },
+  {
+   "q": "معنى blood pressure إيه؟",
+   "choices": [
+    "درجة الحرارة",
+    "ضغط الدم",
+    "العلاج",
+    "الجرح"
+   ],
+   "answer": 1,
+   "explain": "blood = دم، pressure = ضغط، يعني ضغط الدم. وبيتكتب اختصارًا BP في الملفات."
+  }
+ ],
+ "version": "v1ece077e",
+ "kind": "english",
+ "order": 0
+}
