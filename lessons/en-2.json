@@ -1,0 +1,130 @@
+{
+ "id": "en-2",
+ "day": 2,
+ "chapter": "إنجليزي تمريض — الأعراض والتشخيص",
+ "title": "كلمات المستشفى: الأعراض والتشخيص",
+ "duration": "٥ دقايق",
+ "words": [
+  {
+   "en": "pulse",
+   "ar": "نبض",
+   "ex": "The nurse checked his pulse."
+  },
+  {
+   "en": "fever",
+   "ar": "سخونية / حرارة عالية",
+   "ex": "He has a fever of 39 degrees."
+  },
+  {
+   "en": "symptom",
+   "ar": "عَرَض (علامة مرضية)",
+   "ex": "Cough is a common symptom of a cold."
+  },
+  {
+   "en": "diagnosis",
+   "ar": "تشخيص",
+   "ex": "The doctor made a diagnosis after the blood test."
+  },
+  {
+   "en": "prescription",
+   "ar": "روشتة / وصفة طبية",
+   "ex": "The doctor wrote a prescription for antibiotics."
+  },
+  {
+   "en": "antibiotics",
+   "ar": "مضاد حيوي",
+   "ex": "Take the antibiotics for seven days."
+  },
+  {
+   "en": "surgery",
+   "ar": "عملية جراحية",
+   "ex": "She needs surgery on her knee."
+  },
+  {
+   "en": "bandage",
+   "ar": "رباط / ضمادة",
+   "ex": "The nurse put a bandage on the wound."
+  },
+  {
+   "en": "ward",
+   "ar": "عنبر / قسم في المستشفى",
+   "ex": "He is in the surgical ward."
+  },
+  {
+   "en": "discharge",
+   "ar": "خروج المريض من المستشفى",
+   "ex": "The patient will be discharged tomorrow."
+  }
+ ],
+ "questions": [
+  {
+   "q": "معنى كلمة symptom إيه؟",
+   "choices": [
+    "عَرَض (علامة مرضية)",
+    "علاج",
+    "جرح",
+    "نبض"
+   ],
+   "answer": 0,
+   "explain": "symptom = عَرَض، العلامة اللي بتظهر على المريض وبتساعد في التشخيص."
+  },
+  {
+   "q": "أكمل: The doctor wrote a ______ for antibiotics.",
+   "choices": [
+    "pulse",
+    "prescription",
+    "discharge",
+    "bandage"
+   ],
+   "answer": 1,
+   "explain": "اللي الدكتور بيكتبه عشان تصرف الدوا هو prescription (روشتة)."
+  },
+  {
+   "q": "كلمة discharge في المستشفى معناها إيه؟",
+   "choices": [
+    "دخول المستشفى",
+    "عملية جراحية",
+    "خروج المريض من المستشفى",
+    "حقنة"
+   ],
+   "answer": 2,
+   "explain": "discharge = خروج المريض بعد ما يخف."
+  },
+  {
+   "q": "معنى كلمة ward إيه؟",
+   "choices": [
+    "عنبر / قسم في المستشفى",
+    "الروشتة",
+    "النبض",
+    "المضاد الحيوي"
+   ],
+   "answer": 0,
+   "explain": "ward = عنبر أو قسم داخل المستشفى، زي surgical ward."
+  },
+  {
+   "q": "اختار الجملة الصح:",
+   "choices": [
+    "The nurse checked he pulse.",
+    "The nurse checked his pulse.",
+    "The nurse checked him pulse.",
+    "The nurse checking his pulse."
+   ],
+   "answer": 1,
+   "explain": "الملكية بـ his مش he ولا him: his pulse = نبضه."
+  },
+  {
+   "q": "معنى كلمة fever إيه؟",
+   "choices": [
+    "نبض",
+    "سخونية (حرارة عالية)",
+    "رباط",
+    "تشخيص"
+   ],
+   "answer": 1,
+   "explain": "fever = سخونية، ومتتلخبطش بينها وبين temperature اللي هي درجة الحرارة نفسها."
+  }
+ ],
+ "version": "v9c1e6ea0",
+ "kind": "english",
+ "order": 1
+}
