@@ -12,7 +12,30 @@ var TS_KEY    = "phys_feed_ts_v3";
 var PROG_KEY  = "phys_progress_v3";
 var SUBJ_KEY  = "phys_subject_v1";
 
-var STATE = { feed: null, source: "?", subject: "phys", lessonId: null };
+var STATE = { feed: null, source: "?", subject: "phys", lessonId: null, themeOpen: false };
+
+var THEMES = [
+  { id: "light",    name: "فاتح",            dots: ["#FBFAF8", "#2743C7", "#15181E"] },
+  { id: "sepia",    name: "ورقي",            dots: ["#F5EDDF", "#9C4A16", "#2A2115"] },
+  { id: "mist",     name: "رمادي هادي",      dots: ["#F3F5F7", "#0F6B6B", "#181C21"] },
+  { id: "olive",    name: "أخضر فاتح",        dots: ["#F2F6F0", "#2F6B3A", "#17231A"] },
+  { id: "night",    name: "ليلي",            dots: ["#12161F", "#6C8CFF", "#E9EEF6"] },
+  { id: "oled",     name: "أسود",            dots: ["#000000", "#FFB020", "#F2F2F2"] },
+  { id: "midnight", name: "أزرق داكن",        dots: ["#0E1A2B", "#38BDF8", "#E8F1FB"] },
+  { id: "violet",   name: "بنفسجي",          dots: ["#17111F", "#B388FF", "#F0E8FA"] },
+  { id: "ember",    name: "بني دافئ",         dots: ["#1B1613", "#E0A46B", "#F5ECE2"] },
+  { id: "contrast", name: "تباين عالي",       dots: ["#FFFFFF", "#0033CC", "#000000"] }
+];
+var THEME_KEY = "phys_theme_v1";
+
+function applyTheme(id) {
+  var ok = false;
+  for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) ok = true;
+  if (!ok) id = "light";
+  document.documentElement.setAttribute("data-theme", id);
+  try { localStorage.setItem(THEME_KEY, id); } catch (e) {}
+  STATE.theme = id;
+}
 
 /* ---------- storage ---------- */
 function readJSON(k, dflt) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
@@ -48,6 +71,8 @@ function cachedFeed() {
 
 function boot() {
   var cached = cachedFeed();
+  var savedTheme = localStorage.getItem(THEME_KEY);
+  applyTheme(savedTheme || "light");
   var savedSubj = localStorage.getItem(SUBJ_KEY);
   if (savedSubj === "eng" || savedSubj === "phys") STATE.subject = savedSubj;
   fetchFeed().then(function (fresh) {
@@ -103,6 +128,7 @@ function render(keepScroll) {
   var tabs = tabsHTML();
   if (STATE.lessonId) v.innerHTML = tabs + lessonHTML(lessonById(STATE.lessonId));
   else v.innerHTML = tabs + homeHTML();
+  if (STATE.themeOpen) v.innerHTML += sheetHTML();
   if (!keepScroll) window.scrollTo(0, 0);
   renderChrome();
 }
@@ -119,8 +145,7 @@ function tabsHTML() {
 function renderChrome() {
   var ls = listFor(STATE.subject), n = doneCountFor(STATE.subject);
   var pct = ls.length ? Math.round(n / ls.length * 100) : 0;
-  document.getElementById("ring").style.background = "conic-gradient(#40E0D0 " + (pct * 3.6) + "deg, #223349 0deg)";
-  document.getElementById("ringTxt").textContent = ar(n) + "/" + ar(ls.length);
+  document.getElementById("ringTxt").textContent = ar(n) + " / " + ar(ls.length) + " درس";
 
   var f = STATE.feed || {};
   var srcLabel = STATE.source === "remote" ? "متصل" : (STATE.source === "cache" ? "من الكاش" : "نسخة مدمجة");
@@ -131,6 +156,19 @@ function renderChrome() {
     '<div style="margin-top:8px">المحتوى بيتحدث لوحده من غير تحديث التطبيق.<br>' +
     'مصدر الدروس: <code>' + esc(FEED_URL) + '</code></div>' +
     '<div style="margin-top:8px">' + esc((f.course && f.course.credit) || "") + '</div>';
+}
+
+function sheetHTML() {
+  var h = '<div class="sheet-wrap" data-act="theme-close"><div class="sheet" data-act="none">' +
+          '<h4>الثيم</h4><p class="hint">اختار اللي يريح عينك. اختيارك بيتحفظ على الجهاز.</p>';
+  for (var i = 0; i < THEMES.length; i++) {
+    var t = THEMES[i];
+    h += '<button class="thm ' + (STATE.theme === t.id ? "on" : "") + '" data-act="pick" data-theme="' + t.id + '">' +
+         '<span>' + esc(t.name) + '</span><span class="dots">' +
+         '<i style="background:' + t.dots[0] + '"></i><i style="background:' + t.dots[1] + '"></i><i style="background:' + t.dots[2] + '"></i>' +
+         '</span></button>';
+  }
+  return h + '</div></div>';
 }
 
 function homeHTML() {
@@ -159,7 +197,7 @@ function homeHTML() {
 
   var progress =
     '<div class="card">' +
-      '<div style="display:flex;justify-content:space-between;font-size:13px;color:#93A6BF">' +
+      '<div class="progress-top">' +
         '<span>' + (subj === "eng" ? "تقدمك في الإنجليزي" : "تقدمك في الفيزياء") + '</span>' +
         '<span>' + ar(n) + ' من ' + ar(ls.length) + ' درس</span>' +
       '</div>' +
@@ -238,15 +276,15 @@ function lessonHTML(L) {
       }
       if (answered) {
         var ok = chosen === q.answer;
-        h += '<div class="exp">' + (ok ? '<span class="tag-ok">صح ✓</span> ' : '<span class="tag-no">غلط ✗</span> ') +
-             '<b>الإجابة الصح:</b> ' + esc(["أ","ب","ج","د","هـ"][q.answer]) + ' — ' + esc(q.choices[q.answer]) +
-             '<br>' + esc(q.explain || "") + '</div>';
+        h += '<div class="exp">' + (ok ? '<span class="tag-ok">إجابة صح ✓</span>' : '<span class="tag-no">إجابة غلط ✗</span>') +
+             '<div style="margin-top:6px"><b>الإجابة الصح:</b> ' + esc(["أ","ب","ج","د","هـ"][q.answer]) + ' — ' + esc(q.choices[q.answer]) + '</div>' +
+             '<div style="margin-top:8px">' + esc(q.explain || "") + '</div></div>';
       }
       h += '</div>';
     }
   }
 
-  h += '<div class="card">' + (p.done[L.id]
+  h += '<div class="actionbar">' + (p.done[L.id]
     ? '<button class="btn btn-ghost" data-act="undone" data-id="' + esc(L.id) + '">رجّعها كـ «لسه مخلصتهاش»</button>'
     : '<button class="btn btn-main" data-act="done" data-id="' + esc(L.id) + '">خلصت الدرس ✓</button>') + '</div>';
   return h;
@@ -260,7 +298,17 @@ document.addEventListener("click", function (ev) {
   var act = el.getAttribute("data-act");
   var id = el.getAttribute("data-id");
 
-  if (act === "subj") { setSubject(el.getAttribute("data-subj")); }
+  if (act === "theme") { STATE.themeOpen = true; render(true); }
+  else if (act === "theme-close") {
+    if (ev.target === el) { STATE.themeOpen = false; render(true); }
+  }
+  else if (act === "none") { }
+  else if (act === "pick") {
+    applyTheme(el.getAttribute("data-theme"));
+    STATE.themeOpen = false;
+    render(true);
+  }
+  else if (act === "subj") { setSubject(el.getAttribute("data-subj")); }
   else if (act === "open") {
     var L = lessonById(id);
     STATE.subject = subjectOfLesson(L);
