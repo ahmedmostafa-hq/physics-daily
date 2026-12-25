@@ -102,6 +102,35 @@ function lessonUrl(e) {
 function cacheGet(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function cacheSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
+function orderOf(l) {
+  var o = l && l.order;
+  if (o === null || o === undefined || o === "") return null;
+  var n = Number(o);
+  return isNaN(n) ? null : n;
+}
+function sortLessons(arr) {
+  arr = arr || [];
+  var any = false, i;
+  for (i = 0; i < arr.length; i++) if (orderOf(arr[i]) !== null) { any = true; break; }
+  if (!any) return arr;
+  var box = [];
+  for (i = 0; i < arr.length; i++) box.push({ l: arr[i], i: i, o: orderOf(arr[i]) });
+  box.sort(function (a, b) {
+    var ao = a.o === null ? 1e9 : a.o, bo = b.o === null ? 1e9 : b.o;
+    if (ao !== bo) return ao - bo;
+    return a.i - b.i;
+  });
+  var out = [];
+  for (i = 0; i < box.length; i++) out.push(box[i].l);
+  return out;
+}
+function normalizeFeed(f) {
+  if (!f) return f;
+  f.lessons = sortLessons(f.lessons || []);
+  if (f.english) f.english.lessons = sortLessons(f.english.lessons || []);
+  return f;
+}
+
 function assembleFeed(idx, dataById) {
   var phys = [], eng = [];
   for (var i = 0; i < idx.lessons.length; i++) {
@@ -114,7 +143,7 @@ function assembleFeed(idx, dataById) {
     if (isEng) eng.push(d); else phys.push(d);
   }
   if (!phys.length && !eng.length) return null;
-  return { updated: idx.updated || "", course: idx.course || {}, lessons: phys, english: { lessons: eng } };
+  return normalizeFeed({ updated: idx.updated || "", course: idx.course || {}, lessons: phys, english: { lessons: eng } });
 }
 
 function loadFromIndex() {
@@ -273,6 +302,7 @@ function setSubject(s) { STATE.subject = s; STATE.lessonId = null; STATE.setId =
 function render(keepScroll) {
   var v = document.getElementById("view");
   if (!STATE.feed) return;
+  normalizeFeed(STATE.feed);
   var tabs = tabsHTML();
   if (STATE.setId) v.innerHTML = tabs + setPageHTML(setById(STATE.setId));
   else if (STATE.subject === "qs") v.innerHTML = tabs + setsListHTML();
