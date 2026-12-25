@@ -330,6 +330,42 @@ function questionsHTML(L, qs, ans, id) {
   return h;
 }
 
+function lessonSets(L) {
+  var out = [], bs = L.blocks || [];
+  for (var j = 0; j < bs.length; j++) {
+    var b = bs[j];
+    if (b && b.type === "questions" && b.sets && b.sets.length) {
+      for (var k = 0; k < b.sets.length; k++) {
+        var st = b.sets[k], qs = st.items || st.questions || [];
+        if (!qs.length) continue;
+        out.push({ id: L.id + "#s" + (k + 1), title: st.title || (L.title + " — مجموعة " + ar(k + 1)), questions: qs });
+      }
+    }
+  }
+  return out;
+}
+
+function lessonQuestionsHTML(L) {
+  var sets = lessonSets(L);
+  if (!sets.length) return "";
+  var h = '<h3 class="sec">أسئلة المحاضرة</h3>';
+  for (var i = 0; i < sets.length; i++) {
+    var st = sets[i], ans = prog().ans[st.id] || {};
+    var done = answeredIn(st.id), total = st.questions.length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    h += '<div class="card sethead"><b>' + esc(st.title) + '</b>' +
+         '<div class="progress-top" style="margin-top:8px"><span>حليت</span><span>' + ar(done) + ' من ' + ar(total) + '</span></div>' +
+         '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+    for (var qi = 0; qi < total; qi++) {
+      var chosen = (ans[qi] !== undefined) ? ans[qi] : null;
+      h += qHTML(st.id, qi, st.questions[qi], chosen);
+    }
+    h += '<div class="qfoot"><span class="qprog">' + ar(done) + ' من ' + ar(total) + '</span>' +
+         (done ? '<button class="reset" data-act="reset" data-id="' + esc(st.id) + '">↺ أعد الحل</button>' : '') + '</div>';
+  }
+  return h;
+}
+
 function allSets() {
   var out = [], ls = listFor("phys");
   for (var i = 0; i < ls.length; i++) {
@@ -371,17 +407,24 @@ function answeredIn(id) {
 function setsListHTML() {
   var sets = allSets(), p = prog();
   if (!sets.length) return '<div class="empty">مفيش مجموعات أسئلة لسه.</div>';
-  var h = '<div class="card"><div class="progress-top"><span>مجموعات الأسئلة</span><span>' + ar(sets.length) + ' مجموعات</span></div>' +
-          '<div class="note">كل مجموعة مرتّبة من السهل للصعب، وفيها أسئلة من امتحانات سنين فاتت.</div></div><div class="list">';
+  var h = '<div class="card"><div class="progress-top"><span>أسئلة المحاضرات</span><span>' + ar(sets.length) + ' مجموعات</span></div>' +
+          '<div class="note">الأسئلة موجودة كمان في آخر كل محاضرة. من هنا توصلها بسرعة.</div></div>';
+  var lastLesson = null;
   for (var i = 0; i < sets.length; i++) {
     var s = sets[i], done = answeredIn(s.id), total = s.questions.length;
     var pct = total ? Math.round(done / total * 100) : 0;
+    if (s.lessonTitle !== lastLesson) {
+      lastLesson = s.lessonTitle;
+      h += '<h3 class="sec">' + esc(s.lessonTitle || "") + '</h3><div class="list">';
+    }
     h += '<div class="row setrow" data-act="open-set" data-id="' + esc(s.id) + '">' +
-         '<div class="t"><b>' + esc(s.title) + '</b><span>' + esc(s.lessonTitle || "") + '</span>' +
+         '<div class="t"><b>' + esc(s.title) + '</b>' +
          '<div class="bar mini"><i style="width:' + pct + '%"></i></div></div>' +
          '<div class="setprog">' + (p.done[s.id] ? "✓ " : "") + ar(done) + ' من ' + ar(total) + '</div></div>';
+    var next = sets[i + 1];
+    if (!next || next.lessonTitle !== s.lessonTitle) h += '</div>';
   }
-  return h + '</div>';
+  return h;
 }
 function setPageHTML(set) {
   if (!set) return '<div class="empty">المجموعة مش موجودة.</div>';
@@ -642,13 +685,17 @@ function lessonHTML(L) {
   if (L.words && L.words.length) h += wordsHTML(L.words);
 
   if (L.blocks && L.blocks.length) {
-    var hasQ = false;
+    var hasQ = false, hasSets = lessonSets(L).length > 0;
     for (var bi = 0; bi < L.blocks.length; bi++) {
       var b = L.blocks[bi];
-      if (b && b.type === "questions") { hasQ = true; h += questionsHTML(L, b.items || L.questions || [], ans); }
-      else h += blockHTML(b, bi, L);
+      if (b && b.type === "questions") {
+        if (hasSets) continue;
+        hasQ = true;
+        h += questionsHTML(L, b.items || L.questions || [], ans);
+      } else h += blockHTML(b, bi, L);
     }
-    if (!hasQ && L.questions && L.questions.length) h += questionsHTML(L, L.questions, ans);
+    if (hasSets) h += lessonQuestionsHTML(L);
+    else if (!hasQ && L.questions && L.questions.length) h += questionsHTML(L, L.questions, ans);
   } else {
     if (L.explain) {
       var paras = (typeof L.explain === "string") ? [L.explain] : L.explain;
