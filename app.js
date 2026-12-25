@@ -12,7 +12,7 @@ var TS_KEY    = "phys_feed_ts_v3";
 var PROG_KEY  = "phys_progress_v3";
 var SUBJ_KEY  = "phys_subject_v1";
 
-var STATE = { feed: null, source: "?", subject: "phys", lessonId: null, themeOpen: false };
+var STATE = { feed: null, source: "?", subject: "phys", lessonId: null, setId: null, themeOpen: false };
 
 var THEMES = [
   { id: "light",    name: "فاتح",            dots: ["#FBFAF8", "#2743C7", "#15181E"] },
@@ -74,13 +74,55 @@ function boot() {
   var savedTheme = localStorage.getItem(THEME_KEY);
   applyTheme(savedTheme || "light");
   var savedSubj = localStorage.getItem(SUBJ_KEY);
-  if (savedSubj === "eng" || savedSubj === "phys") STATE.subject = savedSubj;
+  if (savedSubj === "eng" || savedSubj === "phys" || savedSubj === "qs") STATE.subject = savedSubj;
   fetchFeed().then(function (fresh) {
     if (fresh) { STATE.feed = fresh; STATE.source = "remote"; }
     else if (cached) { STATE.feed = cached; STATE.source = "cache"; }
     else { STATE.feed = window.FALLBACK_FEED; STATE.source = "bundled"; }
     render();
   });
+}
+
+/* ---------- السلسلة اليومية ---------- */
+function localDate(d) {
+  d = d || new Date();
+  var m = d.getMonth() + 1, dd = d.getDate();
+  return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (dd < 10 ? "0" + dd : dd);
+}
+function dayKeyOffset(n) { var d = new Date(); d.setDate(d.getDate() - n); return localDate(d); }
+function markDay() {
+  var p = prog(); if (!p.days) p.days = {};
+  p.days[localDate()] = 1; saveProg(p);
+}
+function streakInfo() {
+  var p = prog(), days = p.days || {};
+  var activeToday = !!days[dayKeyOffset(0)];
+  var count = 0, grace = false, any = false;
+  for (var k in days) if (days.hasOwnProperty(k)) { any = true; break; }
+  if (activeToday) { var i = 0; while (days[dayKeyOffset(i)]) { count++; i++; } }
+  else if (days[dayKeyOffset(1)]) { grace = true; var j = 1; while (days[dayKeyOffset(j)]) { count++; j++; } }
+  return { count: count, grace: grace, activeToday: activeToday, any: any };
+}
+function weekStripHTML() {
+  var p = prog(), days = p.days || {};
+  var names = ["ح","ن","ث","ر","خ","ج","س"];
+  var h = '<div class="week">';
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(); d.setDate(d.getDate() - i);
+    var cls = "wd";
+    if (i === 0) cls += " today";
+    if (days[localDate(d)]) cls += " on";
+    h += '<div class="' + cls + '"><i></i><span>' + names[d.getDay()] + '</span></div>';
+  }
+  return h + '</div>';
+}
+function streakHTML() {
+  var s = streakInfo(), txt;
+  if (s.count > 0 && s.grace) txt = ar(s.count) + " أيام ورا بعض · متبقي يوم";
+  else if (s.count > 0) txt = ar(s.count) + (s.count === 1 ? " يوم" : " أيام") + " ورا بعض";
+  else if (s.any) txt = "ابدأ من جديد";
+  else txt = "ابدأ سلسلتك النهاردة";
+  return '<div class="streak"><div class="streak-t"><span class="spark"></span>' + txt + '</div>' + weekStripHTML() + '</div>';
 }
 
 /* ---------- helpers ---------- */
@@ -118,15 +160,18 @@ function doneCountFor(subj) {
   for (var i = 0; i < ls.length; i++) if (p.done[ls[i].id]) n++;
   return n;
 }
-function go(lessonId) { STATE.lessonId = lessonId; render(); }
-function setSubject(s) { STATE.subject = s; STATE.lessonId = null; localStorage.setItem(SUBJ_KEY, s); render(); }
+function go(lessonId) { STATE.lessonId = lessonId; STATE.setId = null; render(); }
+function openSet(id) { STATE.setId = id; STATE.lessonId = null; render(); }
+function setSubject(s) { STATE.subject = s; STATE.lessonId = null; STATE.setId = null; localStorage.setItem(SUBJ_KEY, s); render(); }
 
 /* ---------- render ---------- */
 function render(keepScroll) {
   var v = document.getElementById("view");
   if (!STATE.feed) return;
   var tabs = tabsHTML();
-  if (STATE.lessonId) v.innerHTML = tabs + lessonHTML(lessonById(STATE.lessonId));
+  if (STATE.setId) v.innerHTML = tabs + setPageHTML(setById(STATE.setId));
+  else if (STATE.subject === "qs") v.innerHTML = tabs + setsListHTML();
+  else if (STATE.lessonId) v.innerHTML = tabs + lessonHTML(lessonById(STATE.lessonId));
   else v.innerHTML = tabs + homeHTML();
   if (STATE.themeOpen) v.innerHTML += sheetHTML();
   if (!keepScroll) window.scrollTo(0, 0);
@@ -139,12 +184,19 @@ function tabsHTML() {
   var eng = listFor("eng").length;
   return '<div class="tabs">' +
     '<button data-act="subj" data-subj="phys" class="' + (STATE.subject === "phys" ? "on" : "") + '">فيزياء</button>' +
+    '<button data-act="subj" data-subj="qs" class="' + (STATE.subject === "qs" ? "on" : "") + '">أسئلة</button>' +
     '<button data-act="subj" data-subj="eng" class="' + (STATE.subject === "eng" ? "on" : "") + '"' +
       (eng ? "" : ' disabled style="opacity:.45"') + '>إنجليزي</button>' +
     '</div>';
 }
 
 function renderChrome() {
+  if (STATE.subject === "qs") {
+    var setsR = allSets(), ansR = 0, totR = 0;
+    for (var ri = 0; ri < setsR.length; ri++) { ansR += answeredIn(setsR[ri].id); totR += setsR[ri].questions.length; }
+    document.getElementById("ringTxt").textContent = ar(ansR) + " / " + ar(totR) + " سؤال";
+    return;
+  }
   var ls = listFor(STATE.subject), n = doneCountFor(STATE.subject);
   var pct = ls.length ? Math.round(n / ls.length * 100) : 0;
   document.getElementById("ringTxt").textContent = ar(n) + " / " + ar(ls.length) + " درس";
@@ -184,6 +236,7 @@ function homeHTML() {
   var hero =
     '<div class="card hero">' +
       '<p class="eyebrow">' + (t.allDone ? "خلصت كل الدروس المتاحة 👏" : label) + '</p>' +
+      streakHTML() +
       '<h2>' + esc(L.title) + '</h2>' +
       '<p class="chapter">' + esc(L.chapter || "") + '</p>' +
       '<div class="meta">' +
@@ -228,29 +281,128 @@ function wordsHTML(words) {
   return h + '</div>';
 }
 
-function questionsHTML(L, qs, ans) {
+function levelBadge(lv) {
+  if (!lv) return "";
+  var cls = "lv";
+  if (lv.indexOf("سهل") === 0) cls += " easy";
+  else if (lv.indexOf("متوسط") === 0) cls += " mid";
+  else if (lv.indexOf("صعب") === 0) cls += " hard";
+  return '<span class="' + cls + '">' + esc(lv) + '</span>';
+}
+
+function qHTML(id, qi, q, chosen) {
+  var answered = (chosen !== null && chosen !== undefined);
+  var h = '<div class="q"><div class="qh"><div class="qn">' + ar(qi + 1) + '</div>' +
+          '<div class="qt">' + esc(q.q) + '</div></div>';
+  if (q.level || q.source) {
+    h += '<div class="qmeta">' + levelBadge(q.level) +
+         (q.source ? '<span class="src">' + esc(q.source) + '</span>' : '') + '</div>';
+  }
+  for (var c = 0; c < (q.choices || []).length; c++) {
+    var cls = "opt";
+    if (answered) { if (c === q.answer) cls += " right"; else if (c === chosen) cls += " wrong"; }
+    h += '<button class="' + cls + '" data-act="ans" data-id="' + esc(id) + '" data-q="' + qi + '" data-c="' + c + '"' +
+         (answered ? " disabled" : "") + '>' +
+         '<span class="k">' + ["أ","ب","ج","د","هـ"][c] + '</span><span>' + esc(q.choices[c]) + '</span></button>';
+  }
+  if (answered) {
+    var ok = chosen === q.answer;
+    h += '<div class="exp">' + (ok ? '<span class="tag-ok">إجابة صح ✓</span>' : '<span class="tag-no">إجابة غلط ✗</span>') +
+         '<div style="margin-top:6px"><b>الإجابة الصح:</b> ' + esc(["أ","ب","ج","د","هـ"][q.answer]) + ' — ' + esc(q.choices[q.answer]) + '</div>' +
+         '<div style="margin-top:8px">' + esc(q.explain || "") + '</div></div>';
+  }
+  return h + '</div>';
+}
+
+function questionsHTML(L, qs, ans, id) {
   if (!qs || !qs.length) return "";
+  id = id || L.id;
+  var answeredCount = 0;
   var h = '<h3 class="sec">' + (L.words ? "اختبر نفسك" : "أسئلة على الدرس") + ' (' + ar(qs.length) + ')</h3>';
   for (var qi = 0; qi < qs.length; qi++) {
-    var q = qs[qi];
     var chosen = (ans[qi] !== undefined) ? ans[qi] : null;
-    var answered = chosen !== null;
-    h += '<div class="q"><div class="qh"><div class="qn">' + ar(qi + 1) + '</div><div class="qt">' + esc(q.q) + '</div></div>';
-    for (var c = 0; c < (q.choices || []).length; c++) {
-      var cls = "opt";
-      if (answered) { if (c === q.answer) cls += " right"; else if (c === chosen) cls += " wrong"; }
-      h += '<button class="' + cls + '" data-act="ans" data-id="' + esc(L.id) + '" data-q="' + qi + '" data-c="' + c + '"' +
-           (answered ? " disabled" : "") + '>' +
-           '<span class="k">' + ["أ","ب","ج","د","هـ"][c] + '</span><span>' + esc(q.choices[c]) + '</span></button>';
-    }
-    if (answered) {
-      var ok = chosen === q.answer;
-      h += '<div class="exp">' + (ok ? '<span class="tag-ok">إجابة صح ✓</span>' : '<span class="tag-no">إجابة غلط ✗</span>') +
-           '<div style="margin-top:6px"><b>الإجابة الصح:</b> ' + esc(["أ","ب","ج","د","هـ"][q.answer]) + ' — ' + esc(q.choices[q.answer]) + '</div>' +
-           '<div style="margin-top:8px">' + esc(q.explain || "") + '</div></div>';
-    }
-    h += '</div>';
+    if (chosen !== null) answeredCount++;
+    h += qHTML(id, qi, qs[qi], chosen);
   }
+  h += '<div class="qfoot"><span class="qprog">' + ar(answeredCount) + ' من ' + ar(qs.length) + '</span>' +
+       (answeredCount ? '<button class="reset" data-act="reset" data-id="' + esc(id) + '">↺ أعد الحل</button>' : '') +
+       '</div>';
+  return h;
+}
+
+function allSets() {
+  var out = [], ls = listFor("phys");
+  for (var i = 0; i < ls.length; i++) {
+    var L = ls[i], bs = L.blocks || [], found = false;
+    for (var j = 0; j < bs.length; j++) {
+      var b = bs[j];
+      if (b && b.type === "questions") {
+        found = true;
+        var sets = b.sets || [];
+        if (sets.length) {
+          for (var k = 0; k < sets.length; k++) {
+            var st = sets[k], qs = st.items || st.questions || [];
+            if (!qs.length) continue;
+            out.push({ id: L.id + "#s" + (k + 1), title: st.title || (L.title + " — مجموعة " + ar(k + 1)),
+                       chapter: L.chapter || "", lessonTitle: L.title, questions: qs });
+          }
+        } else {
+          var flat = b.items || L.questions || [];
+          if (flat.length) out.push({ id: L.id + "#bank", title: L.title, chapter: L.chapter || "", lessonTitle: L.title, questions: flat });
+        }
+      }
+    }
+    if (!found && L.questions && L.questions.length) {
+      out.push({ id: L.id + "#bank", title: L.title, chapter: L.chapter || "", lessonTitle: L.title, questions: L.questions });
+    }
+  }
+  return out;
+}
+function setById(id) {
+  var all = allSets();
+  for (var i = 0; i < all.length; i++) if (all[i].id === id) return all[i];
+  return null;
+}
+function answeredIn(id) {
+  var p = prog(), a = p.ans[id] || {}, n = 0;
+  for (var k in a) if (a.hasOwnProperty(k)) n++;
+  return n;
+}
+function setsListHTML() {
+  var sets = allSets(), p = prog();
+  if (!sets.length) return '<div class="empty">مفيش مجموعات أسئلة لسه.</div>';
+  var h = '<div class="card"><div class="progress-top"><span>مجموعات الأسئلة</span><span>' + ar(sets.length) + ' مجموعات</span></div>' +
+          '<div class="note">كل مجموعة مرتّبة من السهل للصعب، وفيها أسئلة من امتحانات سنين فاتت.</div></div><div class="list">';
+  for (var i = 0; i < sets.length; i++) {
+    var s = sets[i], done = answeredIn(s.id), total = s.questions.length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    h += '<div class="row setrow" data-act="open-set" data-id="' + esc(s.id) + '">' +
+         '<div class="t"><b>' + esc(s.title) + '</b><span>' + esc(s.lessonTitle || "") + '</span>' +
+         '<div class="bar mini"><i style="width:' + pct + '%"></i></div></div>' +
+         '<div class="setprog">' + (p.done[s.id] ? "✓ " : "") + ar(done) + ' من ' + ar(total) + '</div></div>';
+  }
+  return h + '</div>';
+}
+function setPageHTML(set) {
+  if (!set) return '<div class="empty">المجموعة مش موجودة.</div>';
+  var p = prog(), ans = p.ans[set.id] || {};
+  var done = answeredIn(set.id), total = set.questions.length;
+  var pct = total ? Math.round(done / total * 100) : 0;
+  var h = '<button class="back" data-act="sets">→ كل المجموعات</button>';
+  h += '<div class="card"><h2 style="margin:0 0 6px;font-size:20px">' + esc(set.title) + '</h2>' +
+       '<p class="chapter" style="margin:0 0 12px;color:var(--ink2);font-size:13px">' + esc(set.chapter) + '</p>' +
+       '<div class="progress-top"><span>حليت</span><span>' + ar(done) + ' من ' + ar(total) + '</span></div>' +
+       '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  h += '<h3 class="sec">الأسئلة (' + ar(total) + ')</h3>';
+  for (var qi = 0; qi < set.questions.length; qi++) {
+    var chosen = (ans[qi] !== undefined) ? ans[qi] : null;
+    h += qHTML(set.id, qi, set.questions[qi], chosen);
+  }
+  h += '<div class="qfoot"><span class="qprog">' + ar(done) + ' من ' + ar(total) + '</span>' +
+       (done ? '<button class="reset" data-act="reset" data-id="' + esc(set.id) + '">↺ أعد الحل</button>' : '') + '</div>';
+  h += '<div class="actionbar">' + (p.done[set.id]
+    ? '<button class="btn btn-ghost" data-act="undone-set" data-id="' + esc(set.id) + '">رجّعها كـ «لسه مخلصتهاش»</button>'
+    : '<button class="btn btn-main" data-act="done-set" data-id="' + esc(set.id) + '">خلصت المجموعة ✓</button>') + '</div>';
   return h;
 }
 
@@ -412,7 +564,7 @@ function diagramHTML(b) {
     '</div>';
 }
 
-function blockHTML(b, bi) {
+function blockHTML(b, bi, L) {
   if (!b || !b.type) return "";
   var t = b.type;
   if (t === "text") {
@@ -446,6 +598,13 @@ function blockHTML(b, bi) {
         hp += '<ol class="steps">';
         for (var pj = 0; pj < ps[pi2].steps.length; pj++) hp += '<li>' + esc(ps[pi2].steps[pj]) + '</li>';
         hp += '</ol>';
+      }
+      var chk = ps[pi2].check || ps[pi2].question;
+      if (chk) {
+        var pid = (L ? L.id : "x") + "|pat" + pi2;
+        var pans = prog().ans[pid] || {};
+        hp += '<div class="patq"><span class="patq-l">جرّب بنفسك على الفكرة دي</span>' +
+              qHTML(pid, 0, chk, (pans[0] !== undefined ? pans[0] : null)) + '</div>';
       }
       hp += '</div>';
     }
@@ -487,7 +646,7 @@ function lessonHTML(L) {
     for (var bi = 0; bi < L.blocks.length; bi++) {
       var b = L.blocks[bi];
       if (b && b.type === "questions") { hasQ = true; h += questionsHTML(L, b.items || L.questions || [], ans); }
-      else h += blockHTML(b, bi);
+      else h += blockHTML(b, bi, L);
     }
     if (!hasQ && L.questions && L.questions.length) h += questionsHTML(L, L.questions, ans);
   } else {
@@ -497,8 +656,8 @@ function lessonHTML(L) {
       for (var pi3 = 0; pi3 < paras.length; pi3++) h += '<p class="para">' + esc(paras[pi3]) + '</p>';
       h += '</div>';
     }
-    if (L.patterns && L.patterns.length) h += blockHTML({ type: "patterns", items: L.patterns }, 0);
-    if (L.solved && L.solved.length) h += blockHTML({ type: "solved", items: L.solved }, 0);
+    if (L.patterns && L.patterns.length) h += blockHTML({ type: "patterns", items: L.patterns }, 0, L);
+    if (L.solved && L.solved.length) h += blockHTML({ type: "solved", items: L.solved }, 0, L);
     if (L.links && L.links.length) {
       h += '<div class="card"><h3 class="h3card">فيديوهات تانية للدرس</h3>';
       for (var li = 0; li < L.links.length; li++)
@@ -554,6 +713,19 @@ document.addEventListener("click", function (ev) {
     STATE.themeOpen = false;
     render(true);
   }
+  else if (act === "open-set") { openSet(el.getAttribute("data-id")); }
+  else if (act === "sets") { STATE.setId = null; STATE.subject = "qs"; localStorage.setItem(SUBJ_KEY, "qs"); render(); }
+  else if (act === "reset") {
+    var pr = prog(); pr.ans[el.getAttribute("data-id")] = {}; saveProg(pr);
+    var y2 = window.scrollY; render(true); window.scrollTo(0, y2);
+  }
+  else if (act === "done-set") {
+    var pds = prog(); pds.done[el.getAttribute("data-id")] = true; saveProg(pds); markDay();
+    STATE.setId = null; STATE.subject = "qs"; render();
+  }
+  else if (act === "undone-set") {
+    var pus = prog(); delete pus.done[el.getAttribute("data-id")]; saveProg(pus); render(true);
+  }
   else if (act === "subj") { setSubject(el.getAttribute("data-subj")); }
   else if (act === "open") {
     var L = lessonById(id);
@@ -571,7 +743,7 @@ document.addEventListener("click", function (ev) {
       var y = window.scrollY; render(true); window.scrollTo(0, y);
     }
   }
-  else if (act === "done") { var p2 = prog(); p2.done[id] = true; saveProg(p2); go(null); }
+  else if (act === "done") { var p2 = prog(); p2.done[id] = true; saveProg(p2); markDay(); go(null); }
   else if (act === "undone") { var p3 = prog(); delete p3.done[id]; saveProg(p3); render(); }
 }, false);
 
