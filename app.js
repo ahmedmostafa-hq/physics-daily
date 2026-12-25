@@ -7,6 +7,11 @@ var FEED_URL = (typeof window !== "undefined" && typeof window.FEED_OVERRIDE ===
   ? window.FEED_OVERRIDE
   : "https://raw.githubusercontent.com/ahmedmostafa-hq/physics-daily/main/feed.json";
 
+var INDEX_URL = (typeof window !== "undefined" && typeof window.INDEX_OVERRIDE === "string" && window.INDEX_OVERRIDE)
+  ? window.INDEX_OVERRIDE
+  : "https://raw.githubusercontent.com/ahmedmostafa-hq/physics-daily/main/index.json";
+var IDX_KEY = "phys_index_v1";
+var LESSON_KEY = "phys_lesson_v1:";
 var CACHE_KEY = "phys_feed_v3";
 var TS_KEY    = "phys_feed_ts_v3";
 var PROG_KEY  = "phys_progress_v3";
@@ -69,17 +74,117 @@ function cachedFeed() {
   return null;
 }
 
+/* ---------- الفهرس + ملف لكل درس ---------- */
+function fetchText(url, ms) {
+  return new Promise(function (resolve) {
+    var done = false;
+    var timer = setTimeout(function () { if (!done) { done = true; resolve(null); } }, ms || 9000);
+    try {
+      fetch(url + (url.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.text(); })
+        .then(function (t) { if (!done) { done = true; clearTimeout(timer); resolve(t); } })
+        .catch(function () { if (!done) { done = true; clearTimeout(timer); resolve(null); } });
+    } catch (e) { if (!done) { done = true; clearTimeout(timer); resolve(null); } }
+  });
+}
+function entryVersion(e) {
+  if (e.version !== undefined) return String(e.version);
+  if (e.hash !== undefined) return String(e.hash);
+  if (e.v !== undefined) return String(e.v);
+  return "";
+}
+function lessonUrl(e) {
+  try {
+    if (e.file) return new URL(e.file, INDEX_URL).href;
+    return new URL("lessons/" + e.id + ".json", INDEX_URL).href;
+  } catch (err) { return "lessons/" + e.id + ".json"; }
+}
+function cacheGet(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function cacheSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+function assembleFeed(idx, dataById) {
+  var phys = [], eng = [];
+  for (var i = 0; i < idx.lessons.length; i++) {
+    var e = idx.lessons[i], d = dataById[e.id];
+    if (!d) continue;
+    if (!d.id) d.id = e.id;
+    if (!d.title && e.title) d.title = e.title;
+    if (!d.chapter && e.chapter) d.chapter = e.chapter;
+    var isEng = (e.kind === "english") || String(e.id).indexOf("en-") === 0;
+    if (isEng) eng.push(d); else phys.push(d);
+  }
+  if (!phys.length && !eng.length) return null;
+  return { updated: idx.updated || "", course: idx.course || {}, lessons: phys, english: { lessons: eng } };
+}
+
+function loadFromIndex() {
+  return fetchText(INDEX_URL, 9000).then(function (txt) {
+    if (!txt) return null;
+    var idx;
+    try { idx = JSON.parse(txt); } catch (e) { return null; }
+    if (!idx || !idx.lessons || !idx.lessons.length) return null;
+    cacheSet(IDX_KEY, idx);
+
+    var dataById = {}, need = [], i;
+    for (i = 0; i < idx.lessons.length; i++) {
+      var e = idx.lessons[i], ver = entryVersion(e), c = cacheGet(LESSON_KEY + e.id);
+      if (c && c.data && (ver === "" || c.ver === ver)) dataById[e.id] = c.data;
+      else need.push(e);
+    }
+    if (!need.length) return assembleFeed(idx, dataById);
+
+    function loadOne(e) {
+      return fetchText(lessonUrl(e), 12000).then(function (t) {
+        if (!t) { var c2 = cacheGet(LESSON_KEY + e.id); return c2 ? c2.data : null; }
+        var d;
+        try { d = JSON.parse(t); } catch (err) { return null; }
+        cacheSet(LESSON_KEY + e.id, { ver: entryVersion(e), data: d });
+        return d;
+      });
+    }
+    return new Promise(function (resolve) {
+      var active = 0, next = 0, left = need.length;
+      function pump() {
+        while (active < 3 && next < need.length) {
+          (function (e2) {
+            active++;
+            loadOne(e2).then(function (d) { if (d) dataById[e2.id] = d; })
+              .then(function () { active--; left--; if (!left) resolve(assembleFeed(idx, dataById)); else pump(); });
+          })(need[next++]);
+        }
+      }
+      pump();
+    });
+  });
+}
+
+function feedFromCacheOnly() {
+  var idx = cacheGet(IDX_KEY);
+  if (!idx || !idx.lessons || !idx.lessons.length) return null;
+  var dataById = {};
+  for (var i = 0; i < idx.lessons.length; i++) {
+    var c = cacheGet(LESSON_KEY + idx.lessons[i].id);
+    if (c && c.data) dataById[idx.lessons[i].id] = c.data;
+  }
+  return assembleFeed(idx, dataById);
+}
+
 function boot() {
   var cached = cachedFeed();
   var savedTheme = localStorage.getItem(THEME_KEY);
   applyTheme(savedTheme || "light");
   var savedSubj = localStorage.getItem(SUBJ_KEY);
   if (savedSubj === "eng" || savedSubj === "phys" || savedSubj === "qs") STATE.subject = savedSubj;
-  fetchFeed().then(function (fresh) {
-    if (fresh) { STATE.feed = fresh; STATE.source = "remote"; }
-    else if (cached) { STATE.feed = cached; STATE.source = "cache"; }
-    else { STATE.feed = window.FALLBACK_FEED; STATE.source = "bundled"; }
-    render();
+  loadFromIndex().then(function (indexed) {
+    if (indexed) { STATE.feed = indexed; STATE.source = "index"; render(); return; }
+    var cachedIdxFeed = feedFromCacheOnly();
+    if (cachedIdxFeed) { STATE.feed = cachedIdxFeed; STATE.source = "cache"; render(); return; }
+    fetchFeed().then(function (fresh) {
+      if (fresh) { STATE.feed = fresh; STATE.source = "remote"; }
+      else if (cached) { STATE.feed = cached; STATE.source = "cache"; }
+      else { STATE.feed = window.FALLBACK_FEED; STATE.source = "bundled"; }
+      render();
+    });
   });
 }
 
@@ -202,13 +307,13 @@ function renderChrome() {
   document.getElementById("ringTxt").textContent = ar(n) + " / " + ar(ls.length) + " درس";
 
   var f = STATE.feed || {};
-  var srcLabel = STATE.source === "remote" ? "متصل" : (STATE.source === "cache" ? "من الكاش" : "نسخة مدمجة");
-  var srcClass = STATE.source === "remote" ? "live" : "cache";
+  var srcLabel = STATE.source === "index" ? "مفهرس" : (STATE.source === "remote" ? "متصل" : (STATE.source === "cache" ? "من الكاش" : "نسخة مدمجة"));
+  var srcClass = (STATE.source === "index" || STATE.source === "remote") ? "live" : "cache";
   document.getElementById("foot").innerHTML =
     '<div><span class="pill ' + srcClass + '">' + srcLabel + '</span> ' +
     '<span class="pill">آخر تحديث: ' + esc(fmtDate(f.updated) || "—") + '</span></div>' +
     '<div style="margin-top:8px">المحتوى بيتحدث لوحده من غير تحديث التطبيق.<br>' +
-    'مصدر الدروس: <code>' + esc(FEED_URL) + '</code></div>' +
+    'مصدر الدروس: <code>' + esc(STATE.source === "index" ? INDEX_URL : FEED_URL) + '</code></div>' +
     '<div style="margin-top:8px">' + esc((f.course && f.course.credit) || "") + '</div>';
 }
 
