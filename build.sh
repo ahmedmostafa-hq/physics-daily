@@ -15,6 +15,10 @@ cd "$(dirname "$0")"
 BT=${BT:-/tmp/sdk/android-14}
 AJ=${AJ:-/tmp/sdk/android-34/android.jar}
 ECJ=${ECJ:-/tmp/ecj.jar}
+# رقم الإصدار: من ملف VERSION (سطر واحد: "<versionCode> <versionName>")
+#   مثال: 10 1.9  — كل إصدار جديد لازم versionCode أكبر من اللي قبله
+VC=${VC:-$(awk '{print $1}' VERSION)}
+VN=${VN:-$(awk '{print $2}' VERSION)}
 KS=${KS:-/workspace/physics-app/physics-release.jks}
 KS_ALIAS=${KS_ALIAS:-physics}
 OUT=build
@@ -37,8 +41,11 @@ python3 tools/make_icons.py src/res
 
 # 3) تجميع الموارد
 $BT/aapt2 compile --dir src/res -o $OUT/res.zip
-$BT/aapt2 link -o $OUT/base.apk -I $AJ --manifest src/AndroidManifest.xml -R $OUT/res.zip -A $OUT/assets \
-  --min-sdk-version 21 --target-sdk-version 34 --version-code 1 --version-name 1.0 --auto-add-overlay
+# المانيفست بيتنسخ والنسخة بتتحط فيه (aapt2 بيتجاهل --version-code لو المانيفست فيه قيمة)
+sed -E "s/android:versionCode=\"[^\"]*\"/android:versionCode=\"$VC\"/; s/android:versionName=\"[^\"]*\"/android:versionName=\"$VN\"/" \
+  src/AndroidManifest.xml > $OUT/AndroidManifest.xml
+$BT/aapt2 link -o $OUT/base.apk -I $AJ --manifest $OUT/AndroidManifest.xml -R $OUT/res.zip -A $OUT/assets \
+  --min-sdk-version 21 --target-sdk-version 34 --version-code "$VC" --version-name "$VN" --auto-add-overlay
 
 # 4) الجافا -> dex
 java -jar $ECJ -source 1.8 -target 1.8 -bootclasspath $AJ -classpath $AJ -d $OUT/classes -nowarn \
