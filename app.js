@@ -425,6 +425,18 @@ function levelBadge(lv) {
   return '<span class="' + cls + '">' + esc(lv) + '</span>';
 }
 
+/* شكل السؤال: مسار نسبي من نفس قاعدة index.json (زي "figures/fig-2026-1-q3.png") */
+function figureURL(p) {
+  try { return new URL(String(p), INDEX_URL).href; } catch (e) { return String(p); }
+}
+function figureHTML(q) {
+  if (!q || !q.figure) return "";
+  var cap = q.figure_caption ? String(q.figure_caption) : "";
+  return '<figure class="qfig"><img src="' + esc(figureURL(q.figure)) + '" alt="' + esc(cap || "شكل السؤال") +
+         '" decoding="async" onerror="var f=this.closest(\'figure\');if(f)f.style.display=\'none\'">' +
+         (cap ? '<figcaption class="figcap">' + esc(cap) + '</figcaption>' : '') + '</figure>';
+}
+
 function qHTML(id, qi, q, chosen) {
   var answered = (chosen !== null && chosen !== undefined);
   var h = '<div class="q"><div class="qh"><div class="qn">' + ar(qi + 1) + '</div>' +
@@ -433,6 +445,7 @@ function qHTML(id, qi, q, chosen) {
     h += '<div class="qmeta">' + levelBadge(q.level) +
          (q.source ? '<span class="src">' + esc(q.source) + '</span>' : '') + '</div>';
   }
+  h += figureHTML(q);
   for (var c = 0; c < (q.choices || []).length; c++) {
     var cls = "opt";
     if (answered) { if (c === q.answer) cls += " right"; else if (c === chosen) cls += " wrong"; }

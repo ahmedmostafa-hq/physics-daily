@@ -28,12 +28,38 @@ rm -rf $OUT; mkdir -p $OUT/classes $OUT/dex $OUT/assets
 # 1) الواجهة: الملفات اللي في جذر الريبو هي نفسها اللي جوه الـAPK
 cp index.html app.js style.css $OUT/assets/
 cp feed.json $OUT/assets/feed.json
+# النسخة الأوفلاين بتتبني من index.json + lessons/ (المصدر الحقيقي دلوقتي)،
+# ولو مش موجودين بترجع لـfeed.json القديم.
 python3 - <<'PY'
-import json
-f = json.load(open('feed.json', encoding='utf-8'))
+import json, os
+feed = None
+if os.path.exists('index.json'):
+    try:
+        idx = json.load(open('index.json', encoding='utf-8'))
+    except Exception:
+        idx = None
+    if idx and idx.get('lessons'):
+        phys, eng = [], []
+        for e in idx['lessons']:
+            p = 'lessons/%s.json' % e['id']
+            if not os.path.exists(p):
+                continue
+            d = json.load(open(p, encoding='utf-8'))
+            d.setdefault('id', e['id'])
+            if not d.get('title') and e.get('title'): d['title'] = e['title']
+            if not d.get('chapter') and e.get('chapter'): d['chapter'] = e['chapter']
+            if e.get('kind') == 'english' or str(e['id']).startswith('en-'): eng.append(d)
+            else: phys.append(d)
+        if phys or eng:
+            feed = {'version': idx.get('version', 1), 'updated': idx.get('updated', ''),
+                    'course': idx.get('course', {}), 'lessons': phys,
+                    'english': {'lessons': eng}}
+            print('fallback.js from index.json + lessons/ (%d physics, %d english)' % (len(phys), len(eng)))
+if feed is None:
+    feed = json.load(open('feed.json', encoding='utf-8'))
+    print('fallback.js from feed.json (index.json missing or empty)')
 open('build/assets/fallback.js', 'w', encoding='utf-8').write(
-    "window.FALLBACK_FEED = " + json.dumps(f, ensure_ascii=False, indent=2) + ";\n")
-print('fallback.js regenerated from feed.json')
+    "window.FALLBACK_FEED = " + json.dumps(feed, ensure_ascii=False, indent=2) + ";\n")
 PY
 
 # 2) الأيقونات (مش محفوظة في الريبو كـbinary)
