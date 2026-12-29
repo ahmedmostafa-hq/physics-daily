@@ -1,0 +1,130 @@
+{
+ "id": "en-3",
+ "day": 3,
+ "order": 2,
+ "kind": "english",
+ "chapter": "إنجليزي تمريض — التعامل مع المريض والتعليمات",
+ "title": "كلمات المستشفى: التعامل مع المريض والتعليمات",
+ "duration": "٥ دقايق",
+ "words": [
+  {
+   "en": "appointment",
+   "ar": "موعد",
+   "ex": "I have an appointment with the doctor at 5."
+  },
+  {
+   "en": "consent",
+   "ar": "موافقة (إقرار مكتوب)",
+   "ex": "The patient signed the consent before surgery."
+  },
+  {
+   "en": "dosage",
+   "ar": "جرعة",
+   "ex": "The dosage is two tablets a day."
+  },
+  {
+   "en": "injection",
+   "ar": "حقنة",
+   "ex": "The nurse gave him an injection in his arm."
+  },
+  {
+   "en": "vital signs",
+   "ar": "العلامات الحيوية",
+   "ex": "We check vital signs every four hours."
+  },
+  {
+   "en": "chart",
+   "ar": "ملف المريض",
+   "ex": "Write the temperature on the chart."
+  },
+  {
+   "en": "ward",
+   "ar": "عنبر (قسم بالمستشفى)",
+   "ex": "She works in the children's ward."
+  },
+  {
+   "en": "sterile",
+   "ar": "معقّم",
+   "ex": "Use sterile gloves for this wound."
+  },
+  {
+   "en": "prescription",
+   "ar": "روشتة",
+   "ex": "The doctor wrote a prescription for antibiotics."
+  },
+  {
+   "en": "follow-up",
+   "ar": "متابعة",
+   "ex": "Come back for a follow-up next week."
+  }
+ ],
+ "questions": [
+  {
+   "q": "معنى كلمة appointment إيه؟",
+   "choices": [
+    "موعد",
+    "علاج",
+    "غرفة",
+    "حقنة"
+   ],
+   "answer": 0,
+   "explain": "appointment = موعد مع الدكتور أو المستشفى."
+  },
+  {
+   "q": "لو الدكتور كتب prescription، ده إيه؟",
+   "choices": [
+    "روشتة",
+    "تحليل",
+    "موعد",
+    "تقرير"
+   ],
+   "answer": 0,
+   "explain": "prescription = الروشتة اللي فيها الأدوية والجرعات."
+  },
+  {
+   "q": "معنى sterile gloves؟",
+   "choices": [
+    "جوانتيات معقّمة",
+    "جوانتيات قطن",
+    "جوانتيات كبيرة",
+    "جوانتيات مستعملة"
+   ],
+   "answer": 0,
+   "explain": "sterile = معقّم، وأي حاجة بتلمس الجرح لازم تكون sterile."
+  },
+  {
+   "q": "vital signs معناها؟",
+   "choices": [
+    "العلامات الحيوية",
+    "التحاليل",
+    "الأشعة",
+    "الأدوية"
+   ],
+   "answer": 0,
+   "explain": "vital signs = النبض والحرارة والتنفس وضغط الدم، بنقيسها كل فترة."
+  },
+  {
+   "q": "follow-up visit يعني إيه؟",
+   "choices": [
+    "زيارة متابعة",
+    "زيارة أولى",
+    "عملية",
+    "إسعاف"
+   ],
+   "answer": 0,
+   "explain": "follow-up = متابعة بعد العلاج عشان الدكتور يشوف النتيجة."
+  },
+  {
+   "q": "اختر الجملة الصح: المريض وافق على العملية، فوقع على؟",
+   "choices": [
+    "the consent",
+    "the chart",
+    "the ward",
+    "the dosage"
+   ],
+   "answer": 0,
+   "explain": "الموافقة المكتوبة على العملية اسمها consent."
+  }
+ ],
+ "version": "v07ad2f60"
+}
