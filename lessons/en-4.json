@@ -1,0 +1,130 @@
+{
+ "id": "en-4",
+ "day": 4,
+ "order": 3,
+ "kind": "english",
+ "chapter": "إنجليزي تمريض — العمليات والفحوصات",
+ "title": "كلمات المستشفى: العمليات والفحوصات",
+ "duration": "٥ دقايق",
+ "words": [
+  {
+   "en": "surgery",
+   "ar": "عملية جراحية",
+   "ex": "The surgery took two hours."
+  },
+  {
+   "en": "anesthesia",
+   "ar": "تخدير",
+   "ex": "The patient was under anesthesia."
+  },
+  {
+   "en": "wound",
+   "ar": "جرح",
+   "ex": "Clean the wound twice a day."
+  },
+  {
+   "en": "bandage",
+   "ar": "رباط (ضمادة)",
+   "ex": "Change the bandage every morning."
+  },
+  {
+   "en": "blood pressure",
+   "ar": "ضغط الدم",
+   "ex": "His blood pressure is 120 over 80."
+  },
+  {
+   "en": "temperature",
+   "ar": "درجة الحرارة",
+   "ex": "Her temperature is 38 degrees."
+  },
+  {
+   "en": "X-ray",
+   "ar": "أشعة سينية",
+   "ex": "The X-ray showed a broken bone."
+  },
+  {
+   "en": "blood test",
+   "ar": "تحليل دم",
+   "ex": "We need a blood test before the operation."
+  },
+  {
+   "en": "IV drip",
+   "ar": "محلول وريدي",
+   "ex": "The IV drip is running slowly."
+  },
+  {
+   "en": "recovery",
+   "ar": "شفاء (فترة النقاهة)",
+   "ex": "Recovery takes about two weeks."
+  }
+ ],
+ "questions": [
+  {
+   "q": "معنى كلمة surgery؟",
+   "choices": [
+    "عملية جراحية",
+    "أشعة",
+    "تحليل",
+    "حقنة"
+   ],
+   "answer": 0,
+   "explain": "surgery = العملية الجراحية نفسها."
+  },
+  {
+   "q": "anesthesia معناها؟",
+   "choices": [
+    "تخدير",
+    "ضمادة",
+    "جرح",
+    "شفاء"
+   ],
+   "answer": 0,
+   "explain": "anesthesia = التخدير اللي بيخلي المريض مش حاسس بألم العملية."
+  },
+  {
+   "q": "لو الدكتور طلب blood test، ده إيه؟",
+   "choices": [
+    "تحليل دم",
+    "أشعة سينية",
+    "قياس ضغط",
+    "محلول وريدي"
+   ],
+   "answer": 0,
+   "explain": "blood test = تحليل دم."
+  },
+  {
+   "q": "IV drip إيه؟",
+   "choices": [
+    "محلول وريدي",
+    "ضمادة",
+    "جهاز ضغط",
+    "تخدير"
+   ],
+   "answer": 0,
+   "explain": "IV drip = المحلول اللي بيدخل الوريد بالتنقيط."
+  },
+  {
+   "q": "recovery معناها؟",
+   "choices": [
+    "شفاء (فترة النقاهة)",
+    "عملية",
+    "جرح",
+    "تحليل"
+   ],
+   "answer": 0,
+   "explain": "recovery = الفترة اللي المريض بيتحسن فيها بعد العلاج."
+  },
+  {
+   "q": "اختر الجملة الصح: الجرح محتاج يتنضف ويتغطى بـ؟",
+   "choices": [
+    "a bandage",
+    "an X-ray",
+    "a blood test",
+    "anesthesia"
+   ],
+   "answer": 0,
+   "explain": "الضمادة = bandage."
+  }
+ ],
+ "version": "v6ca16b1c"
+}
