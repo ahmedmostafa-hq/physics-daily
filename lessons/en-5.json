@@ -1,0 +1,130 @@
+{
+ "id": "en-5",
+ "day": 5,
+ "order": 4,
+ "kind": "english",
+ "chapter": "إنجليزي تمريض — الأدوية والجرعات",
+ "title": "كلمات المستشفى: الأدوية والجرعات",
+ "duration": "٥ دقايق",
+ "words": [
+  {
+   "en": "medicine",
+   "ar": "دوا (دواء)",
+   "ex": "Take the medicine after food."
+  },
+  {
+   "en": "tablet",
+   "ar": "قرص",
+   "ex": "Two tablets three times a day."
+  },
+  {
+   "en": "syrup",
+   "ar": "شراب (دوا سائل)",
+   "ex": "The child needs 5 ml of syrup."
+  },
+  {
+   "en": "dose",
+   "ar": "جرعة",
+   "ex": "Do not exceed the daily dose."
+  },
+  {
+   "en": "side effect",
+   "ar": "عرض جانبي",
+   "ex": "Dizziness is a common side effect."
+  },
+  {
+   "en": "allergy",
+   "ar": "حساسية",
+   "ex": "Tell us if you have any allergy."
+  },
+  {
+   "en": "painkiller",
+   "ar": "مسكن",
+   "ex": "The painkiller works in 20 minutes."
+  },
+  {
+   "en": "antibiotic",
+   "ar": "مضاد حيوي",
+   "ex": "Finish the full course of antibiotics."
+  },
+  {
+   "en": "pharmacy",
+   "ar": "صيدلية",
+   "ex": "The pharmacy is on the ground floor."
+  },
+  {
+   "en": "refill",
+   "ar": "إعادة صرف الدوا",
+   "ex": "Ask the doctor for a refill."
+  }
+ ],
+ "questions": [
+  {
+   "q": "معنى dose؟",
+   "choices": [
+    "جرعة",
+    "دوا",
+    "قرص",
+    "صيدلية"
+   ],
+   "answer": 0,
+   "explain": "dose = الجرعة، يعني الكمية اللي المريض بياخدها في المرة."
+  },
+  {
+   "q": "side effect معناها؟",
+   "choices": [
+    "عرض جانبي",
+    "الجرعة",
+    "التحليل",
+    "الموعد"
+   ],
+   "answer": 0,
+   "explain": "side effect = تأثير جانبي للدوا غير المطلوب."
+  },
+  {
+   "q": "لو المريض عنده allergy من البنسلين، ده إيه؟",
+   "choices": [
+    "حساسية",
+    "مناعة",
+    "عدوى",
+    "ألم"
+   ],
+   "answer": 0,
+   "explain": "allergy = حساسية، ولازم تتكتب في الملف قبل أي دوا."
+  },
+  {
+   "q": "antibiotic إيه؟",
+   "choices": [
+    "مضاد حيوي",
+    "مسكن",
+    "شراب",
+    "فيتامين"
+   ],
+   "answer": 0,
+   "explain": "antibiotic = مضاد حيوي، ولازم تكمّل الكورس كله."
+  },
+  {
+   "q": "refill معناها؟",
+   "choices": [
+    "إعادة صرف الدوا",
+    "تحليل",
+    "أشعة",
+    "عملية"
+   ],
+   "answer": 0,
+   "explain": "refill = إعادة صرف نفس الروشتة."
+  },
+  {
+   "q": "اختر الجملة الصح: المريض بياخد الدوا على شكل سائل، يبقى ده؟",
+   "choices": [
+    "syrup",
+    "tablet",
+    "pharmacy",
+    "refill"
+   ],
+   "answer": 0,
+   "explain": "الدوا السائل = syrup."
+  }
+ ],
+ "version": "vc6658ef9"
+}
