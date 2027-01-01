@@ -1,0 +1,130 @@
+{
+ "id": "en-6",
+ "day": 6,
+ "order": 5,
+ "kind": "english",
+ "chapter": "إنجليزي تمريض — الأعراض عند المريض",
+ "title": "كلمات المستشفى: وصف الأعراض",
+ "duration": "٥ دقايق",
+ "words": [
+  {
+   "en": "fever",
+   "ar": "حُمّى",
+   "ex": "The patient has a high fever."
+  },
+  {
+   "en": "cough",
+   "ar": "كحة",
+   "ex": "He has a dry cough."
+  },
+  {
+   "en": "rash",
+   "ar": "طفح جلدي",
+   "ex": "The rash started on his arms."
+  },
+  {
+   "en": "swelling",
+   "ar": "تورم",
+   "ex": "There is swelling around the ankle."
+  },
+  {
+   "en": "dizziness",
+   "ar": "دوخة",
+   "ex": "She felt dizziness after standing up."
+  },
+  {
+   "en": "nausea",
+   "ar": "غثيان",
+   "ex": "Nausea is common after anesthesia."
+  },
+  {
+   "en": "shortness of breath",
+   "ar": "ضيق في النفس",
+   "ex": "Shortness of breath needs urgent care."
+  },
+  {
+   "en": "infection",
+   "ar": "عدوى",
+   "ex": "Wash your hands to prevent infection."
+  },
+  {
+   "en": "symptom",
+   "ar": "عَرَض",
+   "ex": "Fever is a common symptom."
+  },
+  {
+   "en": "diagnosis",
+   "ar": "تشخيص",
+   "ex": "The doctor made the diagnosis quickly."
+  }
+ ],
+ "questions": [
+  {
+   "q": "معنى swelling؟",
+   "choices": [
+    "تورم",
+    "كحة",
+    "حُمّى",
+    "طفح"
+   ],
+   "answer": 0,
+   "explain": "swelling = تورم في مكان في الجسم."
+  },
+  {
+   "q": "shortness of breath معناها؟",
+   "choices": [
+    "ضيق في النفس",
+    "كحة جافة",
+    "ألم في الصدر",
+    "دوخة"
+   ],
+   "answer": 0,
+   "explain": "shortness of breath = صعوبة أو ضيق في التنفس، وحالة طارئة."
+  },
+  {
+   "q": "rash إيه؟",
+   "choices": [
+    "طفح جلدي",
+    "جرح",
+    "كدمة",
+    "حرق"
+   ],
+   "answer": 0,
+   "explain": "rash = طفح جلدي، ممكن يكون بسبب حساسية أو عدوى."
+  },
+  {
+   "q": "diagnosis معناها؟",
+   "choices": [
+    "تشخيص",
+    "علاج",
+    "جرعة",
+    "متابعة"
+   ],
+   "answer": 0,
+   "explain": "diagnosis = تحديد المرض بعد الفحص والتحاليل."
+  },
+  {
+   "q": "لو المريض بيقول دوخة، الكلمة؟",
+   "choices": [
+    "dizziness",
+    "nausea",
+    "cough",
+    "fever"
+   ],
+   "answer": 0,
+   "explain": "dizziness = دوخة، وغالباً بتحصل مع الوقوف المفاجئ أو ضغط منخفض."
+  },
+  {
+   "q": "اختر الجملة الصح: عشان نمنع العدوى نغسل إيدينا، والعدوى اسمها؟",
+   "choices": [
+    "infection",
+    "swelling",
+    "rash",
+    "symptom"
+   ],
+   "answer": 0,
+   "explain": "infection = عدوى."
+  }
+ ],
+ "version": "v11c40785"
+}
