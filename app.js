@@ -663,6 +663,45 @@ var SIMS = {
       { key: "A", label: "مساحة المقطع A", unit: "مم²", min: 0.1, max: 10, step: 0.1, def: 1 }
     ],
     calc: function (v) { return (v.rho * 1e-8 * v.L) / (v.A * 1e-6); }
+  },
+  flux: {
+    formula: "Φ = B × A × sin θ", outLabel: "الفيض المغناطيسي", outUnit: "ملي ويبر (mWb)",
+    svg: true,
+    inputs: [
+      { key: "B", label: "كثافة الفيض B", unit: "تسلا", min: 0.05, max: 1, step: 0.05, def: 0.4 },
+      { key: "A", label: "مساحة الملف A", unit: "سم²", min: 10, max: 200, step: 10, def: 100 },
+      { key: "th", label: "الزاوية θ بين الملف والمجال", unit: "°", min: 0, max: 90, step: 1, def: 30 }
+    ],
+    calc: function (v) { return v.B * (v.A / 10000) * Math.sin(v.th * Math.PI / 180) * 1000; },
+    draw: function (v, root) {
+      var svg = root.querySelector(".flux-svg");
+      if (!svg) return;
+      var th = Math.max(0, Math.min(90, v.th));
+      var rad = th * Math.PI / 180;
+      var cx = 160, cy = 100;
+      var len = 46 + (v.A / 200) * 84;
+      var half = len / 2;
+      var r = 54;
+      var ax = cx + r * Math.cos(rad), ay = cy - r * Math.sin(rad);
+      var o = [];
+      for (var i = 0; i < 5; i++) {
+        var y = 20 + i * 32;
+        o.push('<line class="fl" x1="6" y1="' + y + '" x2="296" y2="' + y + '"/>');
+        o.push('<path class="flh" d="M304 ' + y + ' l-10 -4.5 l0 9 z"/>');
+      }
+      o.push('<text class="lab" x="300" y="13" text-anchor="end">B</text>');
+      o.push('<path class="arc" d="M' + (cx + r) + ' ' + cy + ' A' + r + ' ' + r + ' 0 0 0 ' +
+             ax.toFixed(1) + ' ' + ay.toFixed(1) + '"/>');
+      o.push('<text class="lab theta" direction="ltr" x="' + (cx + r + 10) + '" y="' + (cy + 6) + '">θ = ' + ar(th) + '°</text>');
+      o.push('<g transform="rotate(' + (-th) + ' ' + cx + ' ' + cy + ')">' +
+             '<rect class="coil" x="' + (cx - half) + '" y="' + (cy - 11) + '" width="' + len + '" height="22" rx="11"/>');
+      for (var w = 1; w <= 3; w++) {
+        var wx = cx - half + (len / 4) * w;
+        o.push('<line class="coil-w" x1="' + wx.toFixed(1) + '" y1="' + (cy - 8) + '" x2="' + wx.toFixed(1) + '" y2="' + (cy + 8) + '"/>');
+      }
+      o.push('</g>');
+      svg.innerHTML = o.join("");
+    }
   }
 };
 
@@ -687,6 +726,7 @@ function simHTML(b) {
   var h = '<div class="card sim" data-formula="' + key + '">' +
     '<h3 class="h3card">' + esc(b.title || "جرّب بنفسك") + '</h3>' +
     '<div class="sim-formula">' + esc(S.formula) + '</div>';
+  if (S.svg) h += '<div class="simflux"><svg class="flux-svg" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>';
   for (var i = 0; i < S.inputs.length; i++) {
     var inp = S.inputs[i];
     var d = (b["def_" + inp.key] !== undefined) ? b["def_" + inp.key] : inp.def;
@@ -696,6 +736,7 @@ function simHTML(b) {
       '</div>';
   }
   h += '<div class="sim-out"><span>النتيجة</span><strong class="sim-res">—</strong><span class="sim-unit">' + esc(S.outUnit) + '</span></div>' +
+    (S.svg ? '<p class="note simhint">θ بتتقاس بين مستوى الملف والمجال، مش بين المجال والعمودي على الملف: عند ٠° الملف موازي للمجال والفيض صفر، وعند ٩٠° الملف عمودي على المجال والفيض أقصى.</p>' : '') +
     (b.caption ? '<p class="note">' + esc(b.caption) + '</p>' : '') +
     '</div>';
   return h;
@@ -718,6 +759,7 @@ function simRecalc(root) {
   }
   var out = root.querySelector(".sim-res");
   if (out) out.textContent = fmtNum(S.calc(vals));
+  if (S.draw) S.draw(vals, root);
 }
 
 function stepsHTML(b, bi) {
