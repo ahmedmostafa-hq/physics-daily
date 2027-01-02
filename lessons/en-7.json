@@ -1,0 +1,130 @@
+{
+ "id": "en-7",
+ "day": 7,
+ "order": 6,
+ "kind": "english",
+ "chapter": "إنجليزي تمريض — الرعاية والعلاج",
+ "title": "كلمات المستشفى: الرعاية والعلاج",
+ "duration": "٥ دقايق",
+ "words": [
+  {
+   "en": "vital",
+   "ar": "حيوي (أساسي)",
+   "ex": "Vital signs must be recorded."
+  },
+  {
+   "en": "chronic",
+   "ar": "مزمن",
+   "ex": "He has a chronic disease."
+  },
+  {
+   "en": "acute",
+   "ar": "حاد (مفاجئ)",
+   "ex": "Acute pain needs quick action."
+  },
+  {
+   "en": "treatment",
+   "ar": "علاج",
+   "ex": "The treatment lasts two weeks."
+  },
+  {
+   "en": "therapy",
+   "ar": "علاج (تأهيلي)",
+   "ex": "Physical therapy helps him walk."
+  },
+  {
+   "en": "wound care",
+   "ar": "العناية بالجرح",
+   "ex": "Wound care is done twice daily."
+  },
+  {
+   "en": "hygiene",
+   "ar": "نظافة",
+   "ex": "Hand hygiene prevents infection."
+  },
+  {
+   "en": "restraint",
+   "ar": "تقييد الحركة",
+   "ex": "The restraint is used only if needed."
+  },
+  {
+   "en": "monitoring",
+   "ar": "مراقبة",
+   "ex": "Monitoring continues all night."
+  },
+  {
+   "en": "consent form",
+   "ar": "نموذج موافقة",
+   "ex": "She signed the consent form."
+  }
+ ],
+ "questions": [
+  {
+   "q": "معنى chronic؟",
+   "choices": [
+    "مزمن",
+    "حاد",
+    "معدي",
+    "خطير"
+   ],
+   "answer": 0,
+   "explain": "chronic = مرض مزمن مستمر، عكس acute اللي بيجي مفاجئ."
+  },
+  {
+   "q": "treatment إيه؟",
+   "choices": [
+    "علاج",
+    "تشخيص",
+    "فحص",
+    "متابعة"
+   ],
+   "answer": 0,
+   "explain": "treatment = العلاج نفسه."
+  },
+  {
+   "q": "hygiene معناها؟",
+   "choices": [
+    "نظافة",
+    "عدوى",
+    "تلوث",
+    "تطعيم"
+   ],
+   "answer": 0,
+   "explain": "hygiene = النظافة، وhand hygiene أهم وسيلة لمنع العدوى."
+  },
+  {
+   "q": "monitoring معناها؟",
+   "choices": [
+    "مراقبة",
+    "علاج",
+    "تشخيص",
+    "حقن"
+   ],
+   "answer": 0,
+   "explain": "monitoring = متابعة ومراقبة حالة المريض."
+  },
+  {
+   "q": "لو المريض عنده acute pain، ده ألم إيه؟",
+   "choices": [
+    "حاد ومفاجئ",
+    "مزمن",
+    "خفيف",
+    "مزمن وخفيف"
+   ],
+   "answer": 0,
+   "explain": "acute = حاد ومفاجئ، ومحتاج تدخل سريع."
+  },
+  {
+   "q": "اختر الجملة الصح: قبل العملية بيوقّع المريض على؟",
+   "choices": [
+    "consent form",
+    "wound care",
+    "therapy",
+    "hygiene"
+   ],
+   "answer": 0,
+   "explain": "consent form = نموذج الموافقة على العملية."
+  }
+ ],
+ "version": "v6080e508"
+}
